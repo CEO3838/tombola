@@ -52,6 +52,13 @@ input{font:600 17px Montserrat,sans-serif;padding:12px 14px;border:1px solid var
 .grid i{aspect-ratio:1/1.05;display:grid;place-items:center;font:700 clamp(14px,3vw,22px) Montserrat,sans-serif;font-style:normal;border-radius:6px;background:#221c12;color:var(--ink)}
 .grid i.e{background:transparent;border:1px dashed var(--line)}
 .grid i.x{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#140f05}
+.play{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;max-width:760px;margin:14px 0;padding:12px;border:2px solid var(--gold);border-radius:14px;background:#0f0d09}
+.play button{aspect-ratio:1/1.1;border:0;border-radius:8px;background:linear-gradient(180deg,#2a2216,#1b160e);color:var(--ink);font:800 clamp(18px,4.4vw,34px) Montserrat,sans-serif;cursor:pointer;position:relative;padding:0}
+.play span{aspect-ratio:1/1.1;border:1px dashed var(--line);border-radius:8px}
+.play button.m{background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,var(--gold3));color:#140f05}
+.play button.m::after{content:'★';position:absolute;top:2px;right:5px;font-size:clamp(12px,2.4vw,18px);color:var(--red)}
+.score{font:700 18px Montserrat,sans-serif;color:var(--gold2)}
+.mine{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .lvl{display:inline-block;margin-left:8px;padding:2px 12px;border-radius:99px;background:var(--red);color:#fff;font-size:14px;font-weight:700}
 .modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px}
 .modal.on{display:grid}.modal>div{background:var(--panel);border:1px solid var(--gold3);padding:22px;border-radius:14px;max-width:420px}
@@ -69,14 +76,17 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
 <main class="wrap">
 <section id="sA" class="on">
   <div id="pick">
+    <div class="step" id="mineBox" hidden><label>Le tue cartelle (tocca per giocare)</label><div class="mine" id="mine"></div></div>
     <div class="step"><label for="nome">1 · Il tuo nome e cognome</label><input id="nome" maxlength="40" autocomplete="name" placeholder="Es. Mario Rossi"></div>
     <div class="step"><label>2 · Scegli il numero della cartella (1–150)</label><div class="picker" id="picker"></div><p class="note" id="pnote">Le cartelle dorate sono quelle già scaricate da questo dispositivo.</p></div>
   </div>
   <div id="show" hidden>
     <div class="row"><button class="btn o" id="back" type="button">← Cambia cartella</button></div>
     <h2 id="showT"></h2>
-    <img id="cardImg" alt="">
-    <div class="row"><a class="btn" id="dl" download>Scarica la cartella</a><span class="note">Se non scarica: tieni premuta l'immagine → Salva immagine.</span></div>
+    <p class="note">Quando esce un numero che hai, <b>toccalo</b>: diventa oro con la ★. Toccalo di nuovo per toglierla. I segni restano salvati su questo telefono anche se chiudi la pagina: per ritrovare la cartella basta riaprire lo stesso link.</p>
+    <div class="play" id="play"></div>
+    <div class="row"><span class="score" id="score"></span></div>
+    <div class="row"><button class="btn o" id="clr" type="button">Togli tutte le ★</button><a class="btn o" id="dl" download>Scarica anche come immagine</a></div>
     <p class="note">Comunica all'organizzatore il numero della tua cartella. Buon divertimento!</p>
   </div>
 </section>
@@ -150,18 +160,35 @@ function drawPNG(n,name){
     else{x.strokeStyle='#3a3020';x.lineWidth=2;x.strokeRect(X+4,Y+4,cw-8,ch-8)}}));
   return cv.toDataURL('image/png');
 }
-function open(n){
-  const name=$('nome').value.trim();
-  if(!name){$('nome').focus();$('nome').placeholder='Scrivi prima il tuo nome';return}
-  $('pick').hidden=true;$('show').hidden=false;
-  $('showT').textContent=`${name} · Cartella N° ${n}`;
-  const u=drawPNG(n,name);$('cardImg').src=u;$('cardImg').alt='Cartella '+n+' di '+name;
-  $('dl').href=u;$('dl').download=`Tombola-Imperya-cartella-${n}.png`;
+let mine=store.get('tomb_mine',{});let cur=0;
+function renderMine(){const k=Object.keys(mine).map(Number).sort((a,b)=>a-b);$('mineBox').hidden=!k.length;$('mine').innerHTML=k.map(n=>`<button class="btn" type="button" data-n="${n}">N° ${n}</button>`).join('')}
+function renderPlay(){
+  const c=mine[cur];if(!c)return;const mk=new Set(c.marks);
+  $('play').innerHTML=CARDS[cur].flat().map(v=>v?`<button type="button" data-v="${v}" class="${mk.has(v)?'m':''}" aria-pressed="${mk.has(v)}">${v}</button>`:'<span></span>').join('');
+  const rows=CARDS[cur].map(r=>r.filter(v=>v&&mk.has(v)).length),tot=rows.reduce((a,b)=>a+b,0),best=Math.max(...rows);
+  const lv=tot===15?'TOMBOLA! 🎉':['','','Hai fatto AMBO!','Hai fatto TERNO!','Hai fatto QUATERNA!','Hai fatto CINQUINA!'][best]||'';
+  $('score').textContent=`★ ${tot} su 15`+(lv?' · '+lv:'');
+}
+function open(n,name){
+  name=(name||$('nome').value).trim();
+  if(!name){$('pick').hidden=false;$('show').hidden=true;$('nome').focus();$('nome').placeholder='Scrivi prima il tuo nome';return}
+  if(!mine[n])mine[n]={name,marks:[]};
+  store.set('tomb_mine',mine);cur=n;
   if(!taken.includes(n)){taken.push(n);store.set('tomb_taken',taken);renderPicker()}
+  $('pick').hidden=true;$('show').hidden=false;
+  $('showT').textContent=`${mine[n].name} · Cartella N° ${n}`;
+  const u=drawPNG(n,mine[n].name);$('dl').href=u;$('dl').download=`Tombola-Imperya-cartella-${n}.png`;
+  renderPlay();renderMine();
+  if(location.hash!=='#cartella-'+n)history.replaceState(null,'','#cartella-'+n);
   scrollTo(0,0);
 }
+$('play').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!mine[cur])return;const v=+b.dataset.v,m=mine[cur].marks;mine[cur].marks=m.includes(v)?m.filter(x=>x!==v):[...m,v];store.set('tomb_mine',mine);renderPlay()});
+$('clr').onclick=async()=>{if(mine[cur]&&await ask('Togliere tutte le stelline da questa cartella?')){mine[cur].marks=[];store.set('tomb_mine',mine);renderPlay()}};
+$('mine').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(+b.dataset.n,mine[b.dataset.n].name)});
+renderMine();
 $('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(+b.dataset.n)});
-$('back').onclick=()=>{$('pick').hidden=false;$('show').hidden=true};
+$('back').onclick=()=>{$('pick').hidden=false;$('show').hidden=true;history.replaceState(null,'',location.pathname)};
+{const m=location.hash.match(/^#cartella-(\d+)$/),n=m?+m[1]:0;if(n>=1&&n<=N)setTimeout(()=>open(n,mine[n]?.name),0);else{const k=Object.keys(mine);if(k.length===1)setTimeout(()=>open(+k[0],mine[k[0]].name),0)}}
 
 /* tabellone */
 let drawn=store.get('tomb_drawn',[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=90);
