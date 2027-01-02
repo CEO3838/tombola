@@ -40,8 +40,8 @@ function gridHTML(n,segnati,usciti,cls){
   return `<div class="${cls||'grid'}">${CARDS[n].map(r=>{const k=r.filter(v=>v&&segnati.has(v)).length;return r.map(v=>{if(!v)return'<span></span>';
     const m=segnati.has(v);const c=m?(tutto?'c-tombola':(LIVCLS[k]||'c-uno')):'';
     return `<button type="button" data-v="${v}" class="${m?'m ':''}${c} ${usciti&&usciti.has(v)&&!m?'u':''}">${v}</button>`}).join('')}).join('')}</div>`}
-function mancaTesto(n,ds){const l=livello(n,ds);if(l.tot===15)return'TOMBOLA!';if(l.tot===14)return'Ti manca 1 numero per la TOMBOLA!';
-  for(const [v,nm] of [[5,'la cinquina'],[4,'la quaterna'],[3,'il terno'],[2,"l'ambo"]])if(l.best===v-1)return`Ti manca 1 numero per ${nm}`;
+function mancaTesto(n,ds,vinte){vinte=vinte||new Set();const l=livello(n,ds);if(l.tot===15)return'TOMBOLA!';if(l.tot===14&&!vinte.has('fine'))return'Ti manca 1 numero per la TOMBOLA!';
+  for(const [v,nm,k] of [[5,'la cinquina','cinquina'],[4,'la quaterna','quaterna'],[3,'il terno','terno'],[2,"l'ambo",'ambo']])if(l.best===v-1&&!vinte.has(k))return`Ti manca 1 numero per ${nm}`;
   if(l.best>=5)return`Hai ${l.tot} numeri su 15: ne mancano ${15-l.tot} per la tombola`;return`${l.tot} numeri usciti su 15`}
 function drawPNG(n,name,logo,brand){
   const W=1200,H=640,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');

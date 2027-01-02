@@ -142,11 +142,12 @@ function renderPicker(){
 function renderGioco(){
   const ds=new Set(stato.estratti),pre=!stato.estratti.length;
   $('carte').innerHTML=cartelle().map(n=>{const sg=segnati(n);return `<div class="carta" data-n="${n}"><h3>${esc(io.nome)} · Cartella N° ${n}</h3>${gridHTML(n,sg,ds)}
-    <div class="manca">${esc(mancaTesto(n,ds))}</div>
+    <div class="manca">${esc(mancaTesto(n,ds,vinteSet()))}</div>
     <div class="row"><a class="btn o" data-dl="${n}" download="Tombola-cartella-${n}.png" href="#">Salva nelle foto</a>${pre?`<button class="btn o" type="button" data-cambia="${n}">Cambia</button>${cartelle().length>1?`<button class="btn o" type="button" data-lascia="${n}">Togli</button>`:''}`:''}${$('auto').checked?'':`<button class="btn o" type="button" data-clr="${n}">Togli le ★</button>`}</div></div>`}).join('');
   $('azioniPre').hidden=!pre||cartelle().length>=3||!stato.iscrizioni;
   renderNumeri();renderClassifica();
 }
+function vinteSet(){const w=new Set(vincite.filter(v=>v.turno===stato.turno).map(v=>v.categoria));if(stato.modo==='tombolicchio'?w.has('tombolicchio'):w.has('tombola'))w.add('fine');return w}
 function vintiTurno(){const m={};vincite.filter(v=>v.turno===stato.turno).forEach(v=>{m[v.numero]=v.categoria});return m}
 function renderNumeri(){
   const e=stato.estratti,l=e[e.length-1],ds=new Set(e),w=vintiTurno();
@@ -225,7 +226,7 @@ function applicaStato(d,dalVivo){
 }
 async function caricaStato(){const r=await sb.from('tombola_stato').select('turno,fase,estratti,evento,blocco,modo,classifica,iscrizioni,brand,messaggio').eq('id',1).maybeSingle();if(r.data)applicaStato(r.data)}
 async function caricaPremi(){const r=await sb.from('tombola_premi').select('turno,categoria,titolo,immagine');if(r.data){premi=r.data;renderPremi();vista()}}
-async function caricaVincite(){const r=await sb.from('tombola_vincite').select('id,turno,categoria,numero,indice,vincitori,premio').order('id');if(r.data){vincite=r.data;renderAlbo();if(io&&modo==='gioca')renderNumeri()}}
+async function caricaVincite(){const r=await sb.from('tombola_vincite').select('id,turno,categoria,numero,indice,vincitori,premio').order('id');if(r.data){vincite=r.data;renderAlbo();if(io&&modo==='gioca')renderGioco()}}
 async function caricaOccupate(){const r=await sb.rpc('tombola_occupate');if(r.data){occupate=new Set(r.data);if(modo!=='gioca')renderPicker()}}
 async function caricaIo(){if(!token)return;const r=await sb.rpc('tombola_io',{p_token:token});if(r.error)return;if(r.data){io=r.data;if(modo==='iscrivi')modo='gioca'}else{store.del('tomb_token');token=null;io=null;modo='iscrivi'}}
 async function avvio(){

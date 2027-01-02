@@ -100,7 +100,7 @@ section{display:none}section.on{display:block}
           <div class="legend" style="margin-top:8px"><span><i style="background:var(--ambo)"></i>ambo</span><span><i style="background:var(--terno)"></i>terno</span><span><i style="background:var(--quaterna)"></i>quaterna</span><span><i style="background:var(--cinquina)"></i>cinquina</span><span><i style="background:var(--gold)"></i>tombola</span></div>
           <div class="seq" id="seq" style="justify-content:flex-start"></div>
         </div>
-        <aside class="panel"><h3 id="pTitle">Vincite</h3><p class="note" id="pNote">Tocca un riquadro nella barra in alto per vedere chi è.</p><ul class="who" id="pList"></ul></aside>
+        <aside class="panel"><h3>🏆 Vincitori e premi</h3><ul class="who" id="vList"></ul><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3 id="pTitle">Vincite</h3><p class="note" id="pNote">Tocca un riquadro nella barra in alto per vedere chi è.</p><ul class="who" id="pList"></ul></aside>
       </div>
     </section>
 
@@ -136,7 +136,7 @@ section{display:none}section.on{display:block}
     <section id="t-albo">
       <h2>Albo d'oro</h2>
       <div class="row"><button class="btn o" id="xlsVinc" type="button">Scarica Excel vincitori</button></div>
-      <table><thead><tr><th>Tombolata</th><th>Vincita</th><th>Numero</th><th>Vincitori</th><th>Premio</th><th></th></tr></thead><tbody id="albo"></tbody></table>
+      <table><thead><tr><th>Tombolata</th><th>Vincita</th><th>Numero</th><th>Vincitori</th><th>Premio</th><th>Consegna</th><th></th></tr></thead><tbody id="albo"></tbody></table>
     </section>
 
     <section id="t-stat"><h2>Statistiche</h2><div class="stats" id="stats"></div><table><thead><tr><th>Tombolata</th><th>Ambo</th><th>Terno</th><th>Quaterna</th><th>Cinquina</th><th>Tombola</th><th>Tombolicchio</th></tr></thead><tbody id="statT"></tbody></table><p class="note">Per ogni vincita: dopo quanti numeri estratti è arrivata.</p></section>
@@ -177,16 +177,22 @@ function salvaImp(){store.set('tomb_imp',imp);FX.opts.voce=imp.voce;FX.opts.suon
 salvaImp();
 
 /* ---------- analisi ---------- */
+const vinte=()=>new Set(vintiTurno().map(v=>v.categoria));
+function nearAttivi(){const w=vinte(),a=new Set();if(!w.has('quaterna'))a.add('q1');if(!w.has('cinquina'))a.add('c1');
+  const fine=stato.modo==='tombolicchio'?w.has('tombolicchio'):w.has('tombola');if(!fine){a.add('t2');a.add('t1')}return a}
+const cartelleTombola=()=>new Set(vintiTurno().filter(v=>v.categoria==='tombola').flatMap(v=>(v.vincitori||[]).map(x=>+x.cartella)));
 function analisi(){
   const e=stato.estratti,ds=new Set(e),res={};NEAR.forEach(([k])=>res[k]=[]);
-  for(const g of giocatori){if(!g.cartella)continue;const l=livello(g.cartella,ds);NEAR.forEach(([k,,f])=>{if(f(l))res[k].push({g,l})})}
+  const attivi=nearAttivi(),vt=cartelleTombola();
+  for(const g of giocatori){if(!g.cartella)continue;const l=livello(g.cartella,ds);NEAR.forEach(([k,,f])=>{if(attivi.has(k)&&f(l)&&!(k[0]==='t'&&vt.has(g.cartella)))res[k].push({g,l})})}
   CATS.forEach(([k])=>res[k]=vintiTurno().filter(v=>v.categoria===k));
   return res;
 }
 function renderBar(){
   const res=analisi();
   $('chips').innerHTML=CATS.filter(c=>c[0]!=='tombolicchio'||stato.modo==='tombolicchio'||res.tombolicchio.length).map(([k,l,,c])=>{const n=res[k].reduce((a,v)=>a+(v.vincitori||[]).length,0);return `<button type="button" class="chip ${sel===k?'on':''} ${n?'':'zero'}" style="--c:${c}" data-k="${k}">${l}<b>${n}</b></button>`}).join('')
-   +NEAR.map(([k,l])=>`<button type="button" class="chip near ${sel===k?'on':''} ${res[k].length?'':'zero'}" data-k="${k}">${l}<b>${res[k].length}</b></button>`).join('');
+   +NEAR.filter(([k])=>nearAttivi().has(k)).map(([k,l])=>`<button type="button" class="chip near ${sel===k?'on':''} ${res[k].length?'':'zero'}" data-k="${k}">${l}<b>${res[k].length}</b></button>`).join('');
+  if(!CAT[sel]&&!nearAttivi().has(sel))sel='ambo';
   const cat=CAT[sel],near=NEAR.find(c=>c[0]===sel);
   if(cat){const w=res[sel];const list=w.flatMap(v=>(v.vincitori||[]).map(x=>({...x,v})));
     $('pTitle').textContent=`${cat.nome} (${list.length})`;$('pNote').textContent=list.length?(w[0].premio?'Premio: '+w[0].premio:''):'Ancora nessuno.';
@@ -221,14 +227,18 @@ function renderGioco(){
   $('next').disabled=stato.turno>=5;$('iscrOn').checked=!!stato.iscrizioni;
   const bl=!!stato.blocco||stato.fase==='fine'||stato.fase==='chiuso';$('draw').disabled=bl||busy;
   $('autoStato').textContent=$('autoOn').checked?(bl?'in pausa (vincita in corso)':'attiva'):'';
-  renderBar();renderIscritti();renderAlbo();renderStat();
+  renderBar();renderVList();renderIscritti();renderAlbo();renderStat();
 }
+function vincitaHTML(v){const c=CAT[v.categoria];return `<li style="border-left:6px solid ${c.col}"><span class="k">${c.nome}</span><b>${(v.vincitori||[]).map(x=>esc(x.nome)+' <small style="display:inline">N° '+esc(x.cartella)+'</small>').join('<br>')}</b>
+  <small>🎁 ${v.premio?esc(v.premio):'premio non indicato'}${(v.vincitori||[]).length>1?' · diviso tra '+v.vincitori.length:''}</small>
+  <button class="btn ${v.consegnato?'':'o'}" style="margin-top:6px;min-height:36px;padding:4px 12px" type="button" data-cons="${v.id}">${v.consegnato?'✓ Consegnato'+(v.consegnato_il?' alle '+new Date(v.consegnato_il).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):''):'Da consegnare · segna consegnato'}</button></li>`}
+function renderVList(){const w=vintiTurno().slice().sort((a,b)=>a.indice-b.indice);$('vList').innerHTML=w.map(vincitaHTML).join('')||'<li class="note">Ancora nessun vincitore in questa tombolata.</li>'}
 function renderIscritti(){
   const vinti={};vintiTurno().forEach(v=>(v.vincitori||[]).forEach(x=>{vinti[x.cartella]=CAT[v.categoria].nome}));
   const persone=new Set(giocatori.map(g=>g.gruppo)).size;$('nIscr').textContent=`(${persone})`;
   $('regs').innerHTML=giocatori.map(g=>`<tr><td><b>${g.cartella??'–'}</b></td><td>${esc(g.nome)}</td><td>${new Date(g.creato).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${vinti[g.cartella]?`<span class="tag">${vinti[g.cartella]}</span>`:''}</td><td><button class="btn o" type="button" data-del="${esc(g.id)}">Rimuovi</button></td></tr>`).join('')||'<tr><td colspan="5">Nessun iscritto ancora. Manda il link o proietta il QR code.</td></tr>';
 }
-function renderAlbo(){$('albo').innerHTML=vincite.slice().sort((a,b)=>a.turno-b.turno||a.indice-b.indice).map(v=>`<tr><td>${v.turno}</td><td><span class="tag" style="background:${CAT[v.categoria].col}">${CAT[v.categoria].nome}</span></td><td>${v.numero}</td><td>${(v.vincitori||[]).map(x=>esc(x.nome)+' <small class="note">N° '+esc(x.cartella)+'</small>').join('<br>')}</td><td>${esc(v.premio)}</td><td><button class="btn o" type="button" data-annv="${v.id}">Annulla</button></td></tr>`).join('')||'<tr><td colspan="6">Ancora nessuna vincita.</td></tr>'}
+function renderAlbo(){$('albo').innerHTML=vincite.slice().sort((a,b)=>a.turno-b.turno||a.indice-b.indice).map(v=>`<tr><td>${v.turno}</td><td><span class="tag" style="background:${CAT[v.categoria].col}">${CAT[v.categoria].nome}</span></td><td>${v.numero}</td><td>${(v.vincitori||[]).map(x=>esc(x.nome)+' <small class="note">N° '+esc(x.cartella)+'</small>').join('<br>')}</td><td>${esc(v.premio)}</td><td><button class="btn ${v.consegnato?'':'o'}" type="button" data-cons="${v.id}">${v.consegnato?'✓ Consegnato':'Da consegnare'}</button></td><td><button class="btn o" type="button" data-annv="${v.id}">Annulla</button></td></tr>`).join('')||'<tr><td colspan="7">Ancora nessuna vincita.</td></tr>'}
 function renderStat(){
   const persone=new Set(giocatori.map(g=>g.gruppo)).size;const dur=stato.iniziato?Math.round((Date.now()-new Date(stato.iniziato))/60000):0;
   $('stats').innerHTML=[[persone,'persone iscritte'],[giocatori.length,'cartelle in gioco'],[stato.estratti.length,'numeri estratti ora'],[vincite.length,'vincite totali'],[dur+' min','durata tombolata']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
@@ -310,6 +320,9 @@ $('autoOn').onchange=()=>{ultimoAuto=Date.now()-imp.vel*1000+800;renderGioco()};
 setInterval(()=>{if(!$('autoOn').checked||busy||parlando||stato.blocco||stato.fase==='fine'||stato.fase==='chiuso'||FX.bloccato()||document.querySelector('.fx-count'))return;if(Date.now()-ultimoAuto>=imp.vel*1000){const n=casuale();if(n)estrai(n);else $('autoOn').checked=false}},300);
 
 /* ---------- altre azioni ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cons]');if(!b)return;const v=vincite.find(x=>String(x.id)===b.dataset.cons);if(!v)return;
+  const nv=!v.consegnato;if(!nv&&!await ask('Segnare di nuovo come "da consegnare"?'))return;b.disabled=true;
+  try{await rpc('tombola_admin_consegna',{p_id:v.id,p_val:nv});v.consegnato=nv;v.consegnato_il=nv?new Date().toISOString():null;if(nv)toast(`Premio consegnato a <b>${(v.vincitori||[]).map(x=>esc(x.nome)).join(', ')}</b>`,CAT[v.categoria].col);renderGioco()}catch(er){toast(esc(errMsg(er)),'#facc15');b.disabled=false}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;renderBar();$('tabs').querySelector('[data-t=gioco]').click()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));if(b.dataset.t==='premi')renderPremi()});
 $('regs').addEventListener('click',async e=>{const id=e.target.dataset?.del;if(!id)return;const g=giocatori.find(x=>x.id===id);if(!await ask(`Rimuovere ${g?.nome||''} (cartella ${g?.cartella||''})? La cartella tornerà libera.`))return;try{await rpc('tombola_admin_rimuovi',{p_id:id});await caricaGiocatori()}catch(er){toast(esc(errMsg(er)),'#facc15')}});
@@ -319,7 +332,7 @@ $('iscrOn').onchange=async()=>{try{await rpc('tombola_admin_aggiorna',{p_dati:{i
 $('iscrAuto').checked=imp.iscrAuto;$('iscrAuto').onchange=()=>{imp.iscrAuto=$('iscrAuto').checked;salvaImp()};
 function csv(nome,righe){const t='\ufeff'+righe.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('xlsIscr').onclick=()=>csv('tombola-iscritti.csv',[['Cartella','Nome e cognome','Iscritto'],...giocatori.map(g=>[g.cartella,g.nome,new Date(g.creato).toLocaleString('it-IT')])]);
-$('xlsVinc').onclick=()=>csv('tombola-vincitori.csv',[['Tombolata','Vincita','Numero','Dopo numeri','Vincitore','Cartella','Premio'],...vincite.flatMap(v=>(v.vincitori||[]).map(x=>[v.turno,CAT[v.categoria].nome,v.numero,v.indice+1,x.nome,x.cartella,v.premio]))]);
+$('xlsVinc').onclick=()=>csv('tombola-vincitori.csv',[['Tombolata','Vincita','Numero','Dopo numeri','Vincitore','Cartella','Premio','Consegnato'],...vincite.flatMap(v=>(v.vincitori||[]).map(x=>[v.turno,CAT[v.categoria].nome,v.numero,v.indice+1,x.nome,x.cartella,v.premio,v.consegnato?'Sì '+(v.consegnato_il?new Date(v.consegnato_il).toLocaleString('it-IT'):''):'No']))]);
 $('copy').onclick=async()=>{const t='Cartella\tNome e cognome\n'+giocatori.map(g=>`${g.cartella??''}\t${g.nome}`).join('\n');try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='Copiato.'}catch{$('copyMsg').textContent='Copia non riuscita.'}};
 $('pTurni').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pTurno=+b.dataset.t;renderPremi()});
 function riduci(file){return new Promise((ok,ko)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,700/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.78))};img.onerror=ko;img.src=URL.createObjectURL(file)})}
@@ -362,7 +375,7 @@ async function caricaStato(){const r=await sb.from('tombola_stato').select('turn
     renderGioco()}}
 async function caricaGiocatori(){giocatori=(await rpc('tombola_admin_giocatori',{}))||[];renderGioco()}
 async function caricaPremi(){const r=await sb.from('tombola_premi').select('turno,categoria,titolo,immagine');if(r.data)premi=r.data}
-async function caricaVincite(){const r=await sb.from('tombola_vincite').select('id,turno,categoria,numero,indice,vincitori,premio,creato').order('id');if(r.data)vincite=r.data}
+async function caricaVincite(){const r=await sb.from('tombola_vincite').select('id,turno,categoria,numero,indice,vincitori,premio,creato,consegnato,consegnato_il').order('id');if(r.data)vincite=r.data}
 async function entra(){
   $('gate').hidden=true;$('app').hidden=false;$('bar').hidden=false;FX.unlock();
   await Promise.all([caricaPremi(),caricaVincite()]);await caricaGiocatori().catch(()=>{});await caricaStato();pTurno=stato.turno;
