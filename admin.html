@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Console Tombola</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stile.css">
+<link rel="stylesheet" href="stile.css?v=1798886883">
 <style>
 body.app{height:100vh;overflow:hidden;background-attachment:fixed}
 body.app header{display:none}
@@ -193,8 +193,8 @@ section>.inner{max-width:1240px;margin:0 auto}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="comune.js"></script>
-<script src="effetti.js"></script>
+<script src="comune.js?v=1798886883"></script>
+<script src="effetti.js?v=1798886883"></script>
 <script>
 {
 let pin=store.get('tomb_pin',''),stato={turno:1,fase:'pre',estratti:[],evento:null,blocco:null,modo:'normale',iscrizioni:true,brand:'Imperya',messaggio:null,iniziato:null},giocatori=[],premi=[],vincite=[],sel='ambo',busy=false,pTurno=1,prevNear=null,ultimoAuto=0,parlando=false;
@@ -396,7 +396,7 @@ $('chiudiEvento').onclick=async()=>{const l=$('msgL').value.trim();if(l&&!httpsO
   if(!await ask("Chiudere l'evento? Tutti i giocatori vedranno il messaggio di ringraziamento."))return;
   try{await rpc('tombola_admin_aggiorna',{p_dati:{fase:'chiuso',blocco:null,messaggio:{testo:$('msgT').value.trim(),link:l,etichetta:$('msgE').value.trim()},evento:null}});$('autoOn').checked=false;await caricaStato();toast('Evento chiuso: i giocatori vedono il ringraziamento.')}catch(e){toast(esc(errMsg(e)),'#facc15')}};
 $('riapri').onclick=async()=>{try{await rpc('tombola_admin_aggiorna',{p_dati:{fase:stato.estratti.length?'live':'pre'}});await caricaStato()}catch(e){toast(esc(errMsg(e)),'#facc15')}};
-const base=LINK_PUBBLICO;$('linkG').textContent=base;$('linkP').textContent=base+'proiettore.html';$('apriP').href=base+'proiettore.html';
+const base=typeof LINK_PUBBLICO==='string'?LINK_PUBBLICO:'https://ceo3838.github.io/tombola/';$('linkG').textContent=base;$('linkP').textContent=base+'proiettore.html';$('apriP').href=base+'proiettore.html';
 try{const q=qrcode(0,'M');q.addData(base);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:1,scalable:true})}catch{}
 $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(base);$('linkMsg').textContent='Copiato.'}catch{$('linkMsg').textContent='Copia non riuscita.'}};
 $('esci').onclick=()=>{store.del('tomb_pin');location.reload()};

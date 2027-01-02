@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Tombola – schermo</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stile.css">
+<link rel="stylesheet" href="stile.css?v=1798886883">
 <style>
 body{min-height:100vh}
 .scr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34vw);gap:2vw;padding:2vw;min-height:100vh;align-items:center}
@@ -48,13 +48,13 @@ body{min-height:100vh}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="comune.js"></script>
-<script src="effetti.js"></script>
+<script src="comune.js?v=1798886883"></script>
+<script src="effetti.js?v=1798886883"></script>
 <script>
 {
 let stato={turno:1,fase:'pre',estratti:[],evento:null,blocco:null},vincite=[],premi=[],visto=null,caricato=false;
 FX.opts.voce=true;
-const url=LINK_PUBBLICO;$('qrUrl').textContent=url.replace(/^https?:\/\//,'');
+const url=typeof LINK_PUBBLICO==='string'?LINK_PUBBLICO:'https://ceo3838.github.io/tombola/';$('qrUrl').textContent=url.replace(/^https?:\/\//,'');
 try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:1,scalable:true})}catch{}
 function render(){
   const e=stato.estratti,l=e[e.length-1],ds=new Set(e),w={};vincite.filter(v=>v.turno===stato.turno).forEach(v=>w[v.numero]=v.categoria);
