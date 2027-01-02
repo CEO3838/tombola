@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Console Tombola</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stile.css">
+<style>
+.bar{position:sticky;top:0;z-index:20;background:#0a0908f2;border-bottom:1px solid var(--gold3);padding:10px 16px;backdrop-filter:blur(6px)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.chip{font:700 14px Montserrat,sans-serif;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--gold3);background:#15120d;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip b{min-width:26px;height:26px;border-radius:99px;display:grid;place-items:center;background:#2a2216;color:var(--gold2);padding:0 6px}
+.chip.on{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold3)}
+.chip.win b{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#140f05}
+.chip.near b{background:var(--red);color:#fff}
+.chip.zero{opacity:.55}
+.toasts{position:fixed;right:14px;top:74px;z-index:30;display:grid;gap:8px;width:min(360px,calc(100vw - 28px))}
+.toast{background:#15120d;border:1px solid var(--gold);border-left:6px solid var(--gold);border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px #000a;font-weight:600}
+.toast.near{border-left-color:var(--red)}
+.toast b{color:var(--gold2)}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav.tabs button{font:700 15px Montserrat,sans-serif;min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--gold3);background:transparent;color:var(--gold2);cursor:pointer}
+nav.tabs button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#140f05}
+section{display:none}section.on{display:block}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;align-items:start}
+@media(max-width:980px){.game{grid-template-columns:minmax(0,1fr)}}
+.board button{cursor:pointer;font-size:clamp(16px,2.6vw,30px)}
+.ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.ctrl .ball{margin:0;width:130px;height:130px;font-size:64px}
+.panel{background:var(--panel);border:1px solid var(--gold3);border-radius:14px;padding:14px;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.who{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.who li{padding:8px 10px;border-radius:10px;background:#0f0d09;border:1px solid var(--line)}
+.who li.first{border-color:var(--gold2);background:#2a1f08}
+.who small{color:var(--muted);display:block}
+.who .k{float:right;font-weight:800;color:var(--gold2)}
+.prizeEd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.prizeEd .prize{text-align:left}
+.prizeEd img{cursor:pointer}
+.turni{display:flex;gap:8px;flex-wrap:wrap}
+.turni button{min-width:56px}
+.turni button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#140f05}
+#gate{max-width:420px;margin:40px auto}
+header img{max-width:420px}h1{font-size:clamp(26px,4vw,38px)}
+</style>
+</head>
+<body>
+<div class="bar" id="bar" hidden><div class="chips" id="chips"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<header>
+  <img id="logo" src="logo.jpg" alt="Imperya">
+  <h1 class="gold">Console Tombola</h1>
+  <div class="sub"><b>Imperya</b> · <span id="turnoTxt">Amministratore</span></div>
+</header>
+<main class="wrap">
+  <form class="step" id="gate">
+    <h2>Accesso amministratore</h2>
+    <label for="pin">Codice PIN</label><input id="pin" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn">Entra</button><span class="msg err" id="gateMsg"></span></div>
+  </form>
+
+  <div id="app" hidden>
+    <nav class="tabs" id="tabs">
+      <button type="button" data-t="gioco" class="on">Tabellone</button>
+      <button type="button" data-t="iscritti">Iscritti <span id="nIscr"></span></button>
+      <button type="button" data-t="premi">Premi</button>
+      <button type="button" data-t="tombolate">Tombolate</button>
+    </nav>
+
+    <section id="t-gioco" class="on">
+      <div class="game">
+        <div>
+          <div class="ctrl">
+            <div class="ball" id="ball">–</div>
+            <div>
+              <div class="note" id="cnt">0 numeri estratti su 90</div>
+              <div class="row" style="margin:8px 0"><button class="btn big" id="draw" type="button">Estrai</button><button class="btn o" id="undo" type="button">Annulla ultimo</button></div>
+              <div class="note">Oppure tocca un numero sul tabellone per segnarlo o toglierlo.</div>
+            </div>
+          </div>
+          <div class="board" id="board"></div>
+          <div class="seq" id="seq" style="justify-content:flex-start"></div>
+        </div>
+        <aside class="panel"><h3 id="pTitle">Vincite</h3><p class="note" id="pNote">Tocca un riquadro nella barra in alto per vedere chi è.</p><ul class="who" id="pList"></ul></aside>
+      </div>
+    </section>
+
+    <section id="t-iscritti">
+      <h2>Iscritti</h2>
+      <div class="row"><button class="btn o" id="copy" type="button">Copia elenco</button><span class="msg" id="copyMsg"></span></div>
+      <table><thead><tr><th>Cartella</th><th>Nome e cognome</th><th>Iscritto alle</th><th>Stato</th><th></th></tr></thead><tbody id="regs"></tbody></table>
+    </section>
+
+    <section id="t-premi">
+      <h2>Premi</h2>
+      <p class="note">Scegli la tombolata, scrivi il premio e aggiungi una foto se vuoi. I giocatori li vedono subito, prima dell'inizio.</p>
+      <div class="turni row" id="pTurni"></div>
+      <div class="prizeEd" id="pEd"></div>
+    </section>
+
+    <section id="t-tombolate">
+      <h2>Tombolate</h2>
+      <div class="step">
+        <h3>In corso: <span id="tCur"></span></h3>
+        <p class="note" id="tFase"></p>
+        <div class="row"><button class="btn" id="start" type="button">Inizia la tombolata</button><button class="btn o" id="end" type="button">Chiudi questa tombolata</button></div>
+        <div class="row"><button class="btn big" id="next" type="button">Azzera e ricominciamo · tombolata successiva</button></div>
+        <p class="note">“Azzera e ricominciamo” svuota il tabellone e passa alla tombolata dopo. I giocatori tengono la loro cartella e possono cambiarla finché non esce il primo numero.</p>
+      </div>
+      <div class="step"><h3>Vai a una tombolata</h3><div class="turni" id="tTurni"></div></div>
+      <div class="step"><h3>Link</h3><p>Giocatori: <b id="linkG"></b></p><div class="row"><button class="btn o" id="copyLink" type="button">Copia link giocatori</button><span class="msg" id="linkMsg"></span></div>
+        <div class="row"><button class="btn o" id="esci" type="button">Esci dalla console</button><button class="btn o" id="svuota" type="button">Cancella tutti gli iscritti</button></div></div>
+    </section>
+  </div>
+</main>
+<div class="modal" id="modal"><div><p id="mText"></p><div class="row"><button class="btn" id="mYes" type="button">Conferma</button><button class="btn o" id="mNo" type="button">Annulla</button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="comune.js"></script>
+<script>
+{
+let pin=store.get('tomb_pin',''),stato={turno:1,fase:'pre',estratti:[]},giocatori=[],premi=[],sel='ambo',busy=false,prev=null,pTurno=1;
+const ask=t=>new Promise(r=>{$('mText').textContent=t;$('modal').classList.add('on');$('mYes').onclick=()=>{$('modal').classList.remove('on');r(true)};$('mNo').onclick=()=>{$('modal').classList.remove('on');r(false)}});
+const rpc=async(f,a)=>{const r=await sb.rpc(f,{p_pin:pin,...a});if(r.error)throw r.error;return r.data};
+const NEAR=[['q1','1 alla quaterna',l=>l.best===3],['c1','1 alla cinquina',l=>l.best===4],['t2','2 alla tombola',l=>l.tot===13],['t1','1 alla tombola',l=>l.tot===14]];
+const FASI={pre:'In attesa di iniziare: i giocatori vedono i premi.',live:'In corso.',fine:'Chiusa.'};
+
+/* ---------- analisi ---------- */
+function analisi(){
+  const e=stato.estratti,res={};CATS.forEach(([k])=>res[k]=[]);NEAR.forEach(([k])=>res[k]=[]);
+  for(const g of giocatori){if(!g.cartella)continue;const n=g.cartella;
+    const ds=new Set(),when={};
+    for(let i=0;i<e.length;i++){ds.add(e[i]);const l=livello(n,ds);CATS.forEach(([k,,v])=>{if(when[k]==null&&(k==='tombola'?l.tot===15:l.best>=v))when[k]=i})}
+    const l=livello(n,new Set(e));
+    CATS.forEach(([k])=>{if(when[k]!=null)res[k].push({g,i:when[k],l})});
+    NEAR.forEach(([k,,f])=>{if(f(l))res[k].push({g,l})});
+  }
+  CATS.forEach(([k])=>res[k].sort((a,b)=>a.i-b.i||a.g.cartella-b.g.cartella));
+  return res;
+}
+function renderBar(res){
+  $('chips').innerHTML=CATS.map(([k,l])=>`<button type="button" class="chip win ${sel===k?'on':''} ${res[k].length?'':'zero'}" data-k="${k}">${l}<b>${res[k].length}</b></button>`).join('')
+   +NEAR.map(([k,l])=>`<button type="button" class="chip near ${sel===k?'on':''} ${res[k].length?'':'zero'}" data-k="${k}">${l}<b>${res[k].length}</b></button>`).join('');
+  const cat=CATS.find(c=>c[0]===sel),near=NEAR.find(c=>c[0]===sel),list=res[sel]||[];
+  $('pTitle').textContent=cat?`${cat[1]} (${list.length})`:`${near[1]} (${list.length})`;
+  const first=cat&&list.length?list[0].i:-1;
+  const pr=cat&&premi.find(p=>p.turno===stato.turno&&p.categoria===sel&&p.titolo);
+  $('pNote').textContent=list.length?(cat?`In ordine di arrivo. ${pr?'Premio: '+pr.titolo:''}`:'Cartelle a un passo: tienile d\'occhio.'):'Ancora nessuno.';
+  $('pList').innerHTML=list.map(x=>`<li class="${cat&&x.i===first?'first':''}"><span class="k">N° ${x.g.cartella}</span><b>${esc(x.g.nome)}</b><small>${cat?(x.i===first?'★ Primo/a · ':'')+'al '+(x.i+1)+'° numero estratto':nomeLivello(x.l)||x.l.tot+' numeri su 15'}</small></li>`).join('');
+}
+function notifiche(res){
+  if(prev&&stato.estratti.length>(prev.len||0)){
+    CATS.forEach(([k,l])=>{const old=new Set(prev[k]);res[k].filter(x=>!old.has(x.g.id)).forEach(x=>toast(`<b>${l.toUpperCase()}!</b> ${esc(x.g.nome)} · cartella ${x.g.cartella}`))});
+    NEAR.forEach(([k,l])=>{const old=new Set(prev[k]);res[k].filter(x=>!old.has(x.g.id)).forEach(x=>toast(`${esc(x.g.nome)} (N° ${x.g.cartella}) è a <b>${l}</b>`,'near'))});
+  }
+  prev={len:stato.estratti.length};[...CATS.map(c=>c[0]),...NEAR.map(c=>c[0])].forEach(k=>prev[k]=res[k].map(x=>x.g.id));
+}
+function toast(h,c){const d=document.createElement('div');d.className='toast '+(c||'');d.innerHTML=h;$('toasts').prepend(d);while($('toasts').children.length>6)$('toasts').lastChild.remove();setTimeout(()=>d.remove(),9000)}
+
+/* ---------- render ---------- */
+function renderGioco(){
+  const e=stato.estratti,l=e[e.length-1],ds=new Set(e);
+  const ball=$('ball');if(ball.textContent!==String(l??'–')){ball.textContent=l??'–';ball.classList.remove('pop');void ball.offsetWidth;ball.classList.add('pop')}
+  $('cnt').textContent=`${e.length} numeri estratti su 90 · Tombolata ${stato.turno}`;$('turnoTxt').textContent=`Tombolata ${stato.turno}`;
+  const b=$('board');if(!b.children.length)b.innerHTML=Array.from({length:90},(_,i)=>`<button type="button" data-n="${i+1}">${i+1}</button>`).join('');
+  for(const x of b.children){const n=+x.dataset.n;x.className=n===l?'l':ds.has(n)?'x':'';x.setAttribute('aria-pressed',ds.has(n))}
+  $('seq').innerHTML=e.map(n=>`<span>${n}</span>`).join('');
+  const res=analisi();renderBar(res);notifiche(res);renderIscritti(res);
+  $('tCur').textContent=`Tombolata ${stato.turno} di 5`;$('tFase').textContent=FASI[stato.fase]||'';
+  $('tTurni').innerHTML=[1,2,3,4,5].map(t=>`<button type="button" class="btn o ${t===stato.turno?'on':''}" data-t="${t}">${t}</button>`).join('');
+  $('next').disabled=stato.turno>=5;
+}
+function renderIscritti(res){
+  const best={};if(res)CATS.forEach(([k,l])=>res[k].forEach(x=>best[x.g.id]=l));
+  $('nIscr').textContent=`(${giocatori.length})`;
+  $('regs').innerHTML=giocatori.map(g=>`<tr><td><b>${g.cartella??'–'}</b></td><td>${esc(g.nome)}</td><td>${new Date(g.creato).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${best[g.id]?`<span class="tag">${best[g.id]}</span>`:''}</td><td><button class="btn o" type="button" data-del="${esc(g.id)}">Rimuovi</button></td></tr>`).join('')||'<tr><td colspan="5">Nessun iscritto ancora. Manda il link ai giocatori.</td></tr>';
+}
+function renderPremi(){
+  $('pTurni').innerHTML=[1,2,3,4,5].map(t=>`<button type="button" class="btn o ${t===pTurno?'on':''}" data-t="${t}">Tombolata ${t}</button>`).join('');
+  const act=document.activeElement;if(act&&act.closest&&act.closest('#pEd'))return;
+  $('pEd').innerHTML=CATS.map(([k,l])=>{const p=premi.find(x=>x.turno===pTurno&&x.categoria===k)||{};
+    return `<div class="prize" data-k="${k}"><b>${l}</b>${p.immagine?`<img src="${p.immagine}" alt="Foto premio">`:''}
+    <label for="pt-${k}" style="margin-top:8px">Premio</label><input id="pt-${k}" maxlength="120" value="${esc(p.titolo||'')}" placeholder="Es. Cesto natalizio">
+    <label for="pf-${k}" style="margin-top:8px">Foto (facoltativa)</label><input id="pf-${k}" type="file" accept="image/*">
+    <div class="row"><button class="btn" type="button" data-save="${k}">Salva</button>${p.immagine?`<button class="btn o" type="button" data-noimg="${k}">Togli foto</button>`:''}<span class="msg" id="pm-${k}"></span></div></div>`}).join('');
+}
+
+/* ---------- azioni ---------- */
+async function salvaEstratti(next){
+  if(busy)return;busy=true;['draw','undo'].forEach(i=>$(i).disabled=true);
+  try{await rpc('tombola_admin_estratti',{p_estratti:next});stato.estratti=next;if(next.length&&stato.fase==='pre')stato.fase='live';renderGioco()}catch(e){toast(esc(errMsg(e)),'near')}
+  busy=false;['draw','undo'].forEach(i=>$(i).disabled=false);
+}
+$('draw').onclick=()=>{const left=Array.from({length:90},(_,i)=>i+1).filter(n=>!stato.estratti.includes(n));if(!left.length)return;const a=new Uint32Array(1);crypto.getRandomValues(a);salvaEstratti([...stato.estratti,left[a[0]%left.length]])};
+$('undo').onclick=()=>{if(stato.estratti.length){prev=null;salvaEstratti(stato.estratti.slice(0,-1))}};
+$('board').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;
+  if(stato.estratti.includes(n)){if(await ask(`Togliere il ${n} dai numeri estratti?`)){prev=null;salvaEstratti(stato.estratti.filter(x=>x!==n))}}else salvaEstratti([...stato.estratti,n])});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;renderBar(analisi());$('tabs').querySelector('[data-t=gioco]').click()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));if(b.dataset.t==='premi')renderPremi()});
+$('regs').addEventListener('click',async e=>{const id=e.target.dataset?.del;if(!id)return;const g=giocatori.find(x=>x.id===id);if(!await ask(`Rimuovere ${g?.nome||''} (cartella ${g?.cartella||''})? La cartella tornerà libera.`))return;try{await rpc('tombola_admin_rimuovi',{p_id:id});await caricaGiocatori()}catch(er){toast(esc(errMsg(er)),'near')}});
+$('copy').onclick=async()=>{const t='Cartella\tNome e cognome\n'+giocatori.map(g=>`${g.cartella??''}\t${g.nome}`).join('\n');try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='Copiato: incollalo in Excel o WhatsApp.'}catch{$('copyMsg').textContent='Copia non riuscita.'}};
+$('pTurni').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pTurno=+b.dataset.t;document.activeElement?.blur();renderPremi()});
+function riduci(file){return new Promise((ok,ko)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,700/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',.78))};img.onerror=ko;img.src=URL.createObjectURL(file)})}
+$('pEd').addEventListener('click',async e=>{
+  const k=e.target.dataset?.save||e.target.dataset?.noimg;if(!k)return;const noimg=!!e.target.dataset.noimg;
+  const p=premi.find(x=>x.turno===pTurno&&x.categoria===k)||{},m=$('pm-'+k);m.textContent='Salvo…';
+  try{let img=noimg?null:p.immagine||null;const f=$('pf-'+k).files[0];if(f&&!noimg)img=await riduci(f);
+    await rpc('tombola_admin_premio',{p_turno:pTurno,p_categoria:k,p_titolo:$('pt-'+k).value.trim(),p_immagine:img});
+    await caricaPremi();document.activeElement?.blur();renderPremi();$('pm-'+k).textContent='Salvato ✓'}catch(er){m.textContent=errMsg(er)}
+});
+async function setTurno(t){try{await rpc('tombola_admin_turno',{p_turno:t});prev=null;await caricaStato();toast(`Pronta la <b>tombolata ${t}</b>: tabellone azzerato.`)}catch(e){toast(esc(errMsg(e)),'near')}}
+$('next').onclick=async()=>{if(stato.turno<5&&await ask(`Azzerare il tabellone e passare alla tombolata ${stato.turno+1}?`))setTurno(stato.turno+1)};
+$('tTurni').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=+b.dataset.t;if(t!==stato.turno&&await ask(`Passare alla tombolata ${t}? Il tabellone verrà azzerato.`))setTurno(t)});
+$('start').onclick=async()=>{try{await rpc('tombola_admin_fase',{p_fase:'live'});await caricaStato()}catch(e){toast(esc(errMsg(e)),'near')}};
+$('end').onclick=async()=>{if(await ask('Chiudere la tombolata in corso?'))try{await rpc('tombola_admin_fase',{p_fase:'fine'});await caricaStato()}catch(e){toast(esc(errMsg(e)),'near')}};
+$('svuota').onclick=async()=>{if(await ask('Cancellare TUTTI gli iscritti? Le cartelle torneranno tutte libere. Non si può annullare.'))try{await rpc('tombola_admin_svuota',{});await caricaGiocatori()}catch(e){toast(esc(errMsg(e)),'near')}};
+const linkG=location.href.replace(/admin\.html.*$/,'');$('linkG').textContent=linkG;
+$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(linkG);$('linkMsg').textContent='Copiato.'}catch{$('linkMsg').textContent='Copia non riuscita.'}};
+$('esci').onclick=()=>{store.del('tomb_pin');location.reload()};
+
+/* ---------- dati ---------- */
+async function caricaStato(){const r=await sb.from('tombola_stato').select('turno,fase,estratti').eq('id',1).maybeSingle();if(r.data){if(!busy){stato={turno:r.data.turno,fase:r.data.fase,estratti:r.data.estratti||[]};renderGioco()}}}
+async function caricaGiocatori(){giocatori=(await rpc('tombola_admin_giocatori',{}))||[];renderGioco()}
+async function caricaPremi(){const r=await sb.from('tombola_premi').select('turno,categoria,titolo,immagine');if(r.data)premi=r.data}
+async function entra(){
+  $('gate').hidden=true;$('app').hidden=false;$('bar').hidden=false;
+  await caricaPremi();await Promise.all([caricaStato(),caricaGiocatori()]);pTurno=stato.turno;
+  sb.channel('tombola-admin').on('postgres_changes',{event:'*',schema:'public',table:'tombola_stato'},()=>caricaStato()).subscribe();
+  setInterval(()=>{caricaGiocatori().catch(()=>{})},3000);
+  setInterval(()=>{caricaStato().catch(()=>{})},8000);
+}
+$('gate').addEventListener('submit',async e=>{e.preventDefault();pin=$('pin').value.trim();$('gateMsg').textContent='';
+  try{if(await rpc('tombola_admin_check',{})){store.set('tomb_pin',pin);entra()}else $('gateMsg').textContent='Codice PIN non valido.'}catch(er){$('gateMsg').textContent=errMsg(er)}});
+(async()=>{if(!sb){$('gateMsg').textContent='Connessione non disponibile.';return}if(pin){try{if(await rpc('tombola_admin_check',{}))return entra()}catch{}store.del('tomb_pin');pin=''}})();
+}
+</script>
+</body>
+</html>
