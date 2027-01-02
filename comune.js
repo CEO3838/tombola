@@ -1,6 +1,7 @@
 /* Tombola – parti comuni a giocatori, proiettore e console */
 const SB_URL='https://evqtdeuunzdywpbynvwb.supabase.co';
 const SB_KEY='sb_publishable_WDJ01CDd2sTdjTQvmdxR9w_JKBU9M5h';
+const LINK_PUBBLICO='https://ceo3838.github.io/tombola/';
 const N=300;
 /* categoria, nome, soglia, colore */
 const CATS=[['ambo','Ambo',2,'#3b82f6'],['terno','Terno',3,'#22c55e'],['quaterna','Quaterna',4,'#facc15'],['cinquina','Cinquina',5,'#f97316'],['tombola','Tombola',15,'#d4af37'],['tombolicchio','Tombolicchio',15,'#f6dd8a']];

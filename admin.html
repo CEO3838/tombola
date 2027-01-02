@@ -396,7 +396,7 @@ $('chiudiEvento').onclick=async()=>{const l=$('msgL').value.trim();if(l&&!httpsO
   if(!await ask("Chiudere l'evento? Tutti i giocatori vedranno il messaggio di ringraziamento."))return;
   try{await rpc('tombola_admin_aggiorna',{p_dati:{fase:'chiuso',blocco:null,messaggio:{testo:$('msgT').value.trim(),link:l,etichetta:$('msgE').value.trim()},evento:null}});$('autoOn').checked=false;await caricaStato();toast('Evento chiuso: i giocatori vedono il ringraziamento.')}catch(e){toast(esc(errMsg(e)),'#facc15')}};
 $('riapri').onclick=async()=>{try{await rpc('tombola_admin_aggiorna',{p_dati:{fase:stato.estratti.length?'live':'pre'}});await caricaStato()}catch(e){toast(esc(errMsg(e)),'#facc15')}};
-const base=location.href.replace(/admin\.html.*$/,'');$('linkG').textContent=base;$('linkP').textContent=base+'proiettore.html';$('apriP').href=base+'proiettore.html';
+const base=LINK_PUBBLICO;$('linkG').textContent=base;$('linkP').textContent=base+'proiettore.html';$('apriP').href=base+'proiettore.html';
 try{const q=qrcode(0,'M');q.addData(base);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:1,scalable:true})}catch{}
 $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(base);$('linkMsg').textContent='Copiato.'}catch{$('linkMsg').textContent='Copia non riuscita.'}};
 $('esci').onclick=()=>{store.del('tomb_pin');location.reload()};
