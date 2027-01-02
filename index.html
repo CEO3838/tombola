@@ -3,30 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0908">
 <title>Tombola</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="stile.css">
 <style>
-.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:22px;align-items:start}
-@media(max-width:820px){.live{grid-template-columns:minmax(0,1fr)}}
-.side{text-align:center}
+.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:22px;align-items:start}
+@media(max-width:820px){.live{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.side{text-align:center;position:sticky;top:10px}
 .banner{background:linear-gradient(90deg,#2a1f08,#15120d);border:1px solid var(--gold3);border-radius:14px;padding:14px 16px;margin-bottom:16px;font-weight:600}
 .banner b{color:var(--gold2)}
-.score{font:800 20px Montserrat,sans-serif;color:var(--gold2)}
+.carta{margin-bottom:22px}
+.manca{font:800 18px Montserrat,sans-serif;color:var(--gold2);margin:8px 0}
+.reaz{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.reaz button{font-size:26px;width:52px;height:52px;border-radius:50%;border:1px solid var(--gold3);background:#15120d;cursor:pointer}
+.clas{list-style:none;padding:0;margin:0;display:grid;gap:6px;text-align:left}
+.clas li{background:#0f0d09;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600}
+.clas b{float:right;color:var(--gold2)}
+.albo td,.albo th{font-size:14px}
+.finale{text-align:center;padding:30px 10px}
+.finale .fx-coppa{width:160px}
 </style>
 </head>
 <body>
 <header>
   <img id="logo" src="logo.jpg" alt="Imperya">
   <h1 class="gold">Tombolata di Natale</h1>
-  <div class="sub"><b>Imperya</b> · <span id="turnoTxt">Buone Feste</span></div>
+  <div class="sub"><b id="brand">Imperya</b> · <span id="turnoTxt">Buone Feste</span></div>
 </header>
 <main class="wrap">
-  <div class="banner" id="stato">Collegamento in corso…</div>
+  <div class="banner" id="stato" role="status">Collegamento in corso…</div>
 
-  <!-- 1. iscrizione -->
+  <section id="vAttesa" hidden>
+    <h2 id="premiTitolo">Si vince</h2>
+    <div class="carosello" id="premi"></div>
+  </section>
+
   <section id="vIscrizione" hidden>
-    <div class="step">
+    <div class="step" id="stepNome">
       <h2 id="iscrTitolo">Entra nel gioco</h2>
       <div class="two">
         <div><label for="nome">Nome</label><input id="nome" maxlength="40" autocomplete="given-name"></div>
@@ -34,152 +48,200 @@
       </div>
     </div>
     <div class="step">
-      <label>Scegli la tua cartella (1–300) · le barrate sono già prese</label>
+      <label id="pickLabel">Scegli la tua cartella (1–300) · le barrate sono già prese</label>
       <div class="picker" id="picker"></div>
       <p class="note" id="liberi"></p>
     </div>
     <div class="step" id="anteprima" hidden>
       <h3 id="antTitolo"></h3>
       <div id="antGrid"></div>
-      <div class="row"><button class="btn big" id="invio" type="button">Invio · gioca con questa cartella</button><button class="btn o" id="annullaCambio" type="button" hidden>Tieni la mia cartella</button></div>
+      <div class="row"><button class="btn big" id="invio" type="button">Invio · gioca con questa cartella</button><button class="btn o" id="annulla" type="button" hidden>Torna alle mie cartelle</button></div>
       <p class="msg" id="iscrMsg" role="status"></p>
     </div>
   </section>
 
-  <!-- 2. gioco -->
   <section id="vGioco" hidden>
     <div class="live">
       <div>
-        <h2 id="mioTitolo"></h2>
-        <p class="note">Quando esce un numero che hai, <b>toccalo</b>: diventa oro con la ★. I numeri già usciti hanno il bordo dorato.</p>
-        <div id="miaGrid"></div>
-        <div class="row"><span class="score" id="score"></span></div>
-        <div class="row">
-          <a class="btn o" id="dl" download>Salva nelle foto</a>
-          <button class="btn o" id="cambia" type="button">Cambia cartella</button>
-          <button class="btn o" id="clr" type="button">Togli le ★</button>
+        <div class="row" style="margin-top:0">
+          <label class="switch"><input type="checkbox" id="auto"> Segna in automatico</label>
+          <label class="switch"><input type="checkbox" id="voce"> Voce dei numeri</label>
         </div>
+        <div class="legend"><span><i style="background:#efe4c6"></i>segnato</span><span><i style="background:var(--ambo)"></i>ambo</span><span><i style="background:var(--terno)"></i>terno</span><span><i style="background:var(--quaterna)"></i>quaterna</span><span><i style="background:var(--cinquina)"></i>cinquina</span><span><i style="background:var(--gold)"></i>tombola</span></div>
+        <div id="carte"></div>
+        <div class="row" id="azioniPre"><button class="btn o" id="aggiungi" type="button">+ Aggiungi un'altra cartella (max 3)</button></div>
       </div>
       <div class="side">
         <div class="note">Ultimo numero</div>
         <div class="ball" id="ball">–</div>
+        <div class="smorfia" id="smorfia"></div>
         <div class="note" id="cnt"></div>
         <div class="seq" id="ultimi"></div>
+        <div class="reaz" id="reaz"><button type="button" aria-label="Applauso">👏</button><button type="button" aria-label="Fuoco">🔥</button><button type="button" aria-label="Stupore">😱</button><button type="button" aria-label="Festa">🎉</button><button type="button" aria-label="Risata">😂</button></div>
+        <div class="step" style="margin-top:16px" id="clasBox" hidden><h3>Più vicini alla tombola</h3><ul class="clas" id="clas"></ul></div>
       </div>
     </div>
-    <div class="step" style="margin-top:22px"><h2>Tabellone</h2><div class="board" id="board"></div></div>
+    <div class="step" style="margin-top:10px"><h2>Tabellone</h2><div class="board" id="board"></div></div>
   </section>
 
-  <section id="vPremi" hidden>
-    <h2 id="premiTitolo">Si vince</h2>
-    <div class="prizes" id="premi"></div>
-  </section>
+  <section id="vFinale" hidden><div class="finale" id="finale"></div></section>
+
+  <section id="vAlbo" hidden><div class="step"><h2>Albo d'oro</h2><table class="albo"><thead><tr><th>Tombolata</th><th>Vincita</th><th>Vincitore</th><th>Premio</th></tr></thead><tbody id="albo"></tbody></table></div></section>
 </main>
-<footer>Imperya · Tombolata di Natale</footer>
+<footer id="foot">Tombolata di Natale</footer>
 <div class="modal" id="modal"><div><p id="mText"></p><div class="row"><button class="btn" id="mYes" type="button">Conferma</button><button class="btn o" id="mNo" type="button">Annulla</button></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="comune.js"></script>
+<script src="effetti.js"></script>
 <script>
 {
-let stato={turno:1,fase:'pre',estratti:[]},premi=[],occupate=new Set(),io=null,scelta=0,cambio=false;
+let stato={turno:1,fase:'pre',estratti:[],evento:null,blocco:null,modo:'normale',classifica:[],iscrizioni:true,brand:'Imperya',messaggio:null},premi=[],vincite=[],occupate=new Set();
+let io=null,scelta=0,modo='iscrivi',vecchia=0,visto=null,caricato=false;
 let token=store.get('tomb_token',null);
+$('auto').checked=store.get('tomb_auto',false);$('voce').checked=store.get('tomb_voce',false);FX.opts.voce=$('voce').checked;
 const ask=t=>new Promise(r=>{$('mText').textContent=t;$('modal').classList.add('on');$('mYes').onclick=()=>{$('modal').classList.remove('on');r(true)};$('mNo').onclick=()=>{$('modal').classList.remove('on');r(false)}});
-const marksKey=()=>`tomb_st_${stato.turno}_${io?.cartella}`;
-const getMarks=()=>new Set(store.get(marksKey(),[]));
+const mk=n=>`tomb_st_${stato.turno}_${n}`;
+const segnati=n=>$('auto').checked?new Set(stato.estratti):new Set(store.get(mk(n),[]));
+const cartelle=()=>io?.cartelle||[];
 
 /* ---------- viste ---------- */
 function vista(){
-  const gioca=!!io&&!cambio;
-  $('vIscrizione').hidden=gioca;$('vGioco').hidden=!gioca;
-  $('iscrTitolo').textContent=cambio?'Scegli la nuova cartella':'Entra nel gioco';
-  $('nome').closest('.step').hidden=cambio;
-  $('annullaCambio').hidden=!cambio;
-  renderPremi();renderStato();
-  if(gioca)renderGioco();else renderPicker();
+  const gioca=!!io&&modo==='gioca',chiuso=stato.fase==='chiuso',fine=stato.fase==='fine';
+  $('vIscrizione').hidden=gioca||chiuso;$('vGioco').hidden=!gioca||chiuso;$('vFinale').hidden=!(chiuso||fine);
+  $('vAttesa').hidden=chiuso||!(stato.fase==='pre'&&!stato.estratti.length)||!premiTurno().length;
+  $('vAlbo').hidden=!vincite.length||!(fine||chiuso||stato.fase==='pre');
+  $('stepNome').hidden=!!io;
+  $('iscrTitolo').textContent='Entra nel gioco';
+  $('pickLabel').textContent=modo==='cambia'?`Scegli la nuova cartella al posto della N° ${vecchia}`:modo==='aggiungi'?"Scegli un'altra cartella":'Scegli la tua cartella (1–300) · le barrate sono già prese';
+  $('annulla').hidden=!io;
+  $('brand').textContent=stato.brand;$('foot').textContent=`${stato.brand} · Tombolata di Natale`;
+  renderStato();renderPremi();renderFinale();renderAlbo();
+  if(gioca)renderGioco();else if(!chiuso)renderPicker();
 }
 function renderStato(){
   const n=stato.estratti.length;$('turnoTxt').textContent=`Tombolata ${stato.turno}`;
   let t;
-  if(!io)t='Scrivi nome e cognome, scegli la cartella e premi <b>Invio</b>: entri subito nel gioco.';
-  else if(stato.fase==='pre'&&!n)t=`Ciao <b>${esc(io.nome)}</b>! La <b>tombolata ${stato.turno}</b> sta per iniziare: guarda i premi qui sotto. Puoi ancora cambiare cartella.`;
-  else if(stato.fase==='fine')t=`La <b>tombolata ${stato.turno}</b> è finita. Grazie per aver giocato!`;
-  else t=`<b>Tombolata ${stato.turno}</b> in corso · ${n} numeri usciti`;
+  if(stato.fase==='chiuso')t='Evento concluso. Grazie a tutti!';
+  else if(!io)t=stato.iscrizioni?'Scrivi nome e cognome, scegli la cartella e premi <b>Invio</b>: entri subito nel gioco.':"Le iscrizioni sono chiuse: chiedi all'organizzatore.";
+  else if(stato.fase==='fine')t=`La <b>tombolata ${stato.turno}</b> è finita. Tra poco si ricomincia!`;
+  else if(!n)t=`Ciao <b>${esc(io.nome)}</b>! La <b>tombolata ${stato.turno}</b> sta per iniziare. Puoi ancora cambiare o aggiungere cartelle.`;
+  else t=`<b>Tombolata ${stato.turno}</b> in corso · ${n} numeri usciti${stato.modo==='tombolicchio'?' · si gioca per il <b>tombolicchio</b>':''}`;
   $('stato').innerHTML=t;
 }
-function renderPremi(){
-  const mine=premi.filter(p=>p.turno===stato.turno&&(p.titolo||p.immagine));
-  $('vPremi').hidden=!mine.length;$('premiTitolo').textContent=`Premi della tombolata ${stato.turno}`;
-  $('premi').innerHTML=CATS.map(([k,l])=>{const p=mine.find(x=>x.categoria===k);if(!p)return'';
-    const img=p.immagine&&/^data:image\/(jpeg|png|webp);base64,/.test(p.immagine)?`<img src="${p.immagine}" alt="">`:'';
-    return `<div class="prize">${img}<b>${l}</b><span>${esc(p.titolo)}</span></div>`}).join('');
-}
+const premiTurno=()=>premi.filter(p=>p.turno===stato.turno&&(p.titolo||p.immagine));
+function premioHTML(p){const img=p.immagine&&/^data:image\/(jpeg|png|webp);base64,/.test(p.immagine)?`<img src="${p.immagine}" alt="">`:'';return `<div class="prize">${img}<b>${CAT[p.categoria].nome}</b><span>${esc(p.titolo)}</span></div>`}
+function renderPremi(){const m=premiTurno();$('premiTitolo').textContent=`Cosa si vince nella tombolata ${stato.turno}`;$('premi').innerHTML=CATS.map(([k])=>m.find(x=>x.categoria===k)).filter(Boolean).map(premioHTML).join('')}
 function renderPicker(){
   const p=$('picker');
   if(!p.children.length)p.innerHTML=Array.from({length:N},(_,i)=>`<button type="button" data-n="${i+1}">${i+1}</button>`).join('');
-  for(const b of p.children){const n=+b.dataset.n;b.disabled=occupate.has(n)&&!(io&&io.cartella===n);b.classList.toggle('sel',n===scelta)}
+  for(const b of p.children){const n=+b.dataset.n;b.disabled=occupate.has(n);b.classList.toggle('sel',n===scelta)}
   $('liberi').textContent=`${N-occupate.size} cartelle libere su ${N}`;
-  if(scelta&&occupate.has(scelta)&&!(io&&io.cartella===scelta)){scelta=0;$('anteprima').hidden=true}
+  if(scelta&&occupate.has(scelta)){scelta=0;$('anteprima').hidden=true}
 }
 function renderGioco(){
-  const ds=new Set(stato.estratti),mk=getMarks(),n=io.cartella;
-  $('mioTitolo').textContent=`${io.nome} · Cartella N° ${n}`;
-  $('miaGrid').innerHTML=gridHTML(n,ds,mk);
-  const rows=CARDS[n].map(r=>r.filter(v=>v&&mk.has(v)).length),tot=rows.reduce((a,b)=>a+b,0),best=Math.max(...rows);
-  const lv=tot===15?'TOMBOLA!':['','','Hai fatto AMBO!','Hai fatto TERNO!','Hai fatto QUATERNA!','Hai fatto CINQUINA!'][best]||'';
-  $('score').textContent=`★ ${tot} su 15`+(lv?' · '+lv:'');
-  $('cambia').hidden=stato.estratti.length>0;
-  renderNumeri();
+  const ds=new Set(stato.estratti),pre=!stato.estratti.length;
+  $('carte').innerHTML=cartelle().map(n=>{const sg=segnati(n);return `<div class="carta" data-n="${n}"><h3>${esc(io.nome)} · Cartella N° ${n}</h3>${gridHTML(n,sg,ds)}
+    <div class="manca">${esc(mancaTesto(n,ds))}</div>
+    <div class="row"><a class="btn o" data-dl="${n}" download="Tombola-cartella-${n}.png" href="#">Salva nelle foto</a>${pre?`<button class="btn o" type="button" data-cambia="${n}">Cambia</button>${cartelle().length>1?`<button class="btn o" type="button" data-lascia="${n}">Togli</button>`:''}`:''}${$('auto').checked?'':`<button class="btn o" type="button" data-clr="${n}">Togli le ★</button>`}</div></div>`}).join('');
+  $('azioniPre').hidden=!pre||cartelle().length>=3||!stato.iscrizioni;
+  renderNumeri();renderClassifica();
 }
+function vintiTurno(){const m={};vincite.filter(v=>v.turno===stato.turno).forEach(v=>{m[v.numero]=v.categoria});return m}
 function renderNumeri(){
-  const e=stato.estratti,l=e[e.length-1],ds=new Set(e);
+  const e=stato.estratti,l=e[e.length-1],ds=new Set(e),w=vintiTurno();
   const ball=$('ball');if(ball.textContent!==String(l??'–')){ball.textContent=l??'–';ball.classList.remove('pop');void ball.offsetWidth;ball.classList.add('pop')}
+  $('smorfia').textContent=l?SMORFIA[l]:'';
   $('cnt').textContent=`${e.length} numeri usciti su 90`;
   $('ultimi').innerHTML=e.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join('');
   const b=$('board');if(!b.children.length)b.innerHTML=Array.from({length:90},(_,i)=>`<button type="button" tabindex="-1" data-n="${i+1}">${i+1}</button>`).join('');
-  for(const x of b.children){const n=+x.dataset.n;x.className=n===l?'l':ds.has(n)?'x':''}
+  for(const x of b.children){const n=+x.dataset.n;x.className=(ds.has(n)?(w[n]?'w-'+w[n]:'x'):'')+(n===l?' l':'')}
+}
+function renderClassifica(){const c=Array.isArray(stato.classifica)?stato.classifica:[];$('clasBox').hidden=!c.length;
+  $('clas').innerHTML=c.map(x=>`<li>${esc(x.nome)} <small class="note">N° ${esc(x.cartella)}</small><b>${x.mancano===0?'TOMBOLA':'−'+esc(x.mancano)}</b></li>`).join('')}
+function renderAlbo(){$('albo').innerHTML=vincite.slice().sort((a,b)=>a.turno-b.turno||a.indice-b.indice||CATS.findIndex(c=>c[0]===a.categoria)-CATS.findIndex(c=>c[0]===b.categoria)).map(v=>`<tr><td>${v.turno}</td><td><span class="tag" style="background:${CAT[v.categoria].col}">${CAT[v.categoria].nome}</span></td><td>${(v.vincitori||[]).map(x=>esc(x.nome)+' <small class="note">N° '+esc(x.cartella)+'</small>').join('<br>')}</td><td>${esc(v.premio)}</td></tr>`).join('')}
+function renderFinale(){
+  if(stato.fase==='chiuso'){const m=stato.messaggio||{};$('finale').innerHTML=`${FX.SVG_COPPA}<h2>Grazie per aver partecipato!</h2><p>${esc(m.testo||'Buone feste da tutta la squadra '+stato.brand+'!')}</p>${httpsOk(m.link)?`<p><a class="btn" href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.etichetta||'Scopri di più')}</a></p>`:''}`}
+  else if(stato.fase==='fine'){const w=vincite.filter(v=>v.turno===stato.turno);$('finale').innerHTML=`${FX.SVG_COPPA}<h2>Tombolata ${stato.turno} conclusa</h2>${w.map(v=>`<p><span class="tag" style="background:${CAT[v.categoria].col}">${CAT[v.categoria].nome}</span> ${(v.vincitori||[]).map(x=>esc(x.nome)).join(', ')}${v.premio?' · '+esc(v.premio):''}</p>`).join('')}<p class="note">Resta su questa pagina: la prossima tombolata parte da qui.</p>`}
+}
+
+/* ---------- blocchi (cinquina, tombola, tombolicchio) ---------- */
+function gestisciBlocco(){
+  if(!stato.blocco){FX.sblocca();return}
+  if(FX.bloccato()&&document.querySelector('.fx-block.'+stato.blocco))return;
+  let v=(stato.evento?.lista||[]).find(x=>x.tipo===stato.blocco);
+  if(!v){const w=vincite.filter(x=>x.turno===stato.turno&&x.categoria===stato.blocco).pop();if(w)v={tipo:w.categoria,vincitori:w.vincitori,premio:w.premio}}
+  if(!v)return;
+  const mia=(v.vincitori||[]).some(x=>cartelle().includes(+x.cartella));
+  FX.blocca(v,mia);
+  if(FX.opts.voce)FX.parla(`${CAT[v.tipo].nome}! ${(v.vincitori||[]).map(x=>x.nome).join(', ')}`);
 }
 
 /* ---------- azioni ---------- */
 $('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;scelta=+b.dataset.n;
-  $('anteprima').hidden=false;$('antTitolo').textContent=`Cartella N° ${scelta}`;$('antGrid').innerHTML=gridHTML(scelta,null,null,'grid ro');$('iscrMsg').textContent='';renderPicker();
+  $('anteprima').hidden=false;$('antTitolo').textContent=`Cartella N° ${scelta}`;$('antGrid').innerHTML=gridHTML(scelta,new Set(),null,'grid ro');$('iscrMsg').textContent='';renderPicker();
+  $('invio').textContent=modo==='cambia'?'Invio · prendo questa al posto della mia':modo==='aggiungi'?'Invio · aggiungi questa cartella':'Invio · gioca con questa cartella';
   $('anteprima').scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('invio').onclick=async()=>{
   if(!sb){$('iscrMsg').textContent=errMsg();return}
   const b=$('invio');b.disabled=true;$('iscrMsg').textContent='Invio in corso…';
-  try{
-    let r;
-    if(cambio){r=await sb.rpc('tombola_cambia',{p_token:token,p_cartella:scelta})}
-    else{const nome=($('nome').value.trim()+' '+$('cognome').value.trim()).trim();
-      if(!$('nome').value.trim()||!$('cognome').value.trim()){$('iscrMsg').textContent='Scrivi nome e cognome.';b.disabled=false;return}
-      r=await sb.rpc('tombola_iscrivi',{p_nome:nome,p_cartella:scelta})}
+  try{let r;
+    if(modo==='cambia')r=await sb.rpc('tombola_cambia',{p_token:token,p_vecchia:vecchia,p_nuova:scelta});
+    else if(io)r=await sb.rpc('tombola_iscrivi',{p_nome:'',p_cartella:scelta,p_token:token});
+    else{if(!$('nome').value.trim()||!$('cognome').value.trim()){$('iscrMsg').textContent='Scrivi nome e cognome.';b.disabled=false;return}
+      r=await sb.rpc('tombola_iscrivi',{p_nome:$('nome').value.trim()+' '+$('cognome').value.trim(),p_cartella:scelta})}
     if(r.error)throw r.error;
-    token=r.data.token;store.set('tomb_token',token);io={nome:r.data.nome,cartella:r.data.cartella};cambio=false;scelta=0;$('anteprima').hidden=true;
-    aggiornaDL();vista();scrollTo(0,0);
+    io=r.data;token=io.token;store.set('tomb_token',token);modo='gioca';scelta=0;$('anteprima').hidden=true;FX.coriandoli('#d4af37',30);vista();scrollTo(0,0);
   }catch(err){$('iscrMsg').textContent=errMsg(err);caricaOccupate()}
   b.disabled=false;
 };
-$('cambia').onclick=()=>{cambio=true;scelta=0;$('anteprima').hidden=true;caricaOccupate();vista();scrollTo(0,0)};
-$('annullaCambio').onclick=()=>{cambio=false;vista()};
-$('miaGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,mk=getMarks();mk.has(v)?mk.delete(v):mk.add(v);store.set(marksKey(),[...mk]);renderGioco()});
-$('clr').onclick=async()=>{if(await ask('Togliere tutte le stelline dalla cartella?')){store.set(marksKey(),[]);renderGioco()}};
-function aggiornaDL(){if(!io)return;const go=()=>{try{$('dl').href=drawPNG(io.cartella,io.nome,$('logo'));$('dl').download=`Tombola-Imperya-cartella-${io.cartella}.png`}catch{}};$('logo').complete?go():$('logo').addEventListener('load',go,{once:true})}
+$('annulla').onclick=()=>{modo='gioca';scelta=0;$('anteprima').hidden=true;vista()};
+$('aggiungi').onclick=()=>{modo='aggiungi';scelta=0;$('anteprima').hidden=true;caricaOccupate();vista();scrollTo(0,0)};
+$('carte').addEventListener('click',async e=>{
+  const t=e.target,d=t.dataset||{};
+  if(d.dl){const n=+d.dl;try{t.href=drawPNG(n,io.nome,$('logo'),stato.brand)}catch{e.preventDefault()}return}
+  if(d.cambia){modo='cambia';vecchia=+d.cambia;scelta=0;$('anteprima').hidden=true;caricaOccupate();vista();scrollTo(0,0);return}
+  if(d.lascia){if(!await ask(`Togliere la cartella ${d.lascia}? Tornerà libera per gli altri.`))return;const r=await sb.rpc('tombola_lascia',{p_token:token,p_cartella:+d.lascia});if(r.error)return alert2(errMsg(r.error));io=r.data;vista();return}
+  if(d.clr){if(await ask('Togliere tutte le stelline da questa cartella?')){store.set(mk(+d.clr),[]);renderGioco()}return}
+  const b=t.closest('.grid button');if(!b||$('auto').checked)return;const n=+b.closest('.carta').dataset.n,v=+b.dataset.v,s=new Set(store.get(mk(n),[]));s.has(v)?s.delete(v):s.add(v);store.set(mk(n),[...s]);renderGioco()});
+function alert2(t){FX.scritta(t,3000)}
+$('auto').onchange=()=>{store.set('tomb_auto',$('auto').checked);renderGioco()};
+$('voce').onchange=()=>{FX.opts.voce=$('voce').checked;store.set('tomb_voce',FX.opts.voce);if(FX.opts.voce)FX.parla('Voce attiva',true)};
+let ultimaReaz=0,canale=null;
+$('reaz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const now=Date.now();if(now-ultimaReaz<1200)return;ultimaReaz=now;FX.emoji(b.textContent);canale?.send({type:'broadcast',event:'emoji',payload:{e:b.textContent}})});
 
 /* ---------- dati dal vivo ---------- */
-async function caricaStato(){const r=await sb.from('tombola_stato').select('turno,fase,estratti').eq('id',1).maybeSingle();if(r.data)applicaStato(r.data)}
-function applicaStato(d){const old=stato.turno;stato={turno:d.turno,fase:d.fase,estratti:(d.estratti||[]).filter(n=>n>=1&&n<=90)};if(old!==stato.turno)cambio=false;vista()}
-async function caricaPremi(){const r=await sb.from('tombola_premi').select('turno,categoria,titolo,immagine');if(r.data){premi=r.data;renderPremi()}}
-async function caricaOccupate(){const r=await sb.rpc('tombola_occupate');if(r.data){occupate=new Set(r.data);if(!io||cambio)renderPicker()}}
-async function caricaIo(){if(!token)return;const r=await sb.rpc('tombola_io',{p_token:token});if(r.error)return;if(r.data){io=r.data;aggiornaDL()}else{store.del('tomb_token');token=null;io=null}}
+function applicaStato(d,dalVivo){
+  const old=stato;const nuovo={...stato,...d,estratti:(d.estratti||[]).filter(n=>n>=1&&n<=90)};
+  const turnoCambiato=old.turno!==nuovo.turno;stato=nuovo;
+  if(turnoCambiato&&modo!=='iscrivi')modo=io?'gioca':'iscrivi';
+  if(io&&modo==='iscrivi')modo='gioca';
+  const nuovi=stato.estratti.filter(n=>!old.estratti.includes(n));
+  if(caricato&&nuovi.length===1){const n=nuovi[0];FX.S.ding();if(cartelle().some(c=>CARDS[c].flat().includes(n)))FX.vibra(120);FX.parla(`${n}. ${SMORFIA[n]}`)}
+  vista();
+  const ev=stato.evento;
+  if(ev&&ev.id&&ev.id!==visto){const vecchio=!caricato;visto=ev.id;if(!vecchio)FX.evento(ev,{mieCartelle:cartelle()})}
+  gestisciBlocco();
+}
+async function caricaStato(){const r=await sb.from('tombola_stato').select('turno,fase,estratti,evento,blocco,modo,classifica,iscrizioni,brand,messaggio').eq('id',1).maybeSingle();if(r.data)applicaStato(r.data)}
+async function caricaPremi(){const r=await sb.from('tombola_premi').select('turno,categoria,titolo,immagine');if(r.data){premi=r.data;renderPremi();vista()}}
+async function caricaVincite(){const r=await sb.from('tombola_vincite').select('id,turno,categoria,numero,indice,vincitori,premio').order('id');if(r.data){vincite=r.data;renderAlbo();if(io&&modo==='gioca')renderNumeri()}}
+async function caricaOccupate(){const r=await sb.rpc('tombola_occupate');if(r.data){occupate=new Set(r.data);if(modo!=='gioca')renderPicker()}}
+async function caricaIo(){if(!token)return;const r=await sb.rpc('tombola_io',{p_token:token});if(r.error)return;if(r.data){io=r.data;if(modo==='iscrivi')modo='gioca'}else{store.del('tomb_token');token=null;io=null;modo='iscrivi'}}
 async function avvio(){
   if(!sb){$('stato').textContent='Connessione non disponibile: controlla internet e ricarica la pagina.';return}
-  try{await Promise.all([caricaStato(),caricaPremi(),caricaOccupate(),caricaIo()])}catch{}
-  vista();
-  sb.channel('tombola').on('postgres_changes',{event:'*',schema:'public',table:'tombola_stato'},p=>p.new&&p.new.id===1&&applicaStato(p.new))
-    .on('postgres_changes',{event:'*',schema:'public',table:'tombola_premi'},()=>caricaPremi()).subscribe();
-  setInterval(()=>{caricaStato().catch(()=>{});if(!io||cambio)caricaOccupate().catch(()=>{})},5000);
-  setInterval(()=>{caricaPremi().catch(()=>{});if(io)caricaIo().then(()=>{if(!io)vista()}).catch(()=>{})},30000);
+  try{await Promise.all([caricaPremi(),caricaVincite(),caricaOccupate(),caricaIo()]);await caricaStato()}catch{}
+  caricato=true;vista();
+  sb.channel('tombola-g').on('postgres_changes',{event:'*',schema:'public',table:'tombola_stato'},p=>p.new&&p.new.id===1&&applicaStato(p.new,true))
+    .on('postgres_changes',{event:'*',schema:'public',table:'tombola_premi'},()=>caricaPremi())
+    .on('postgres_changes',{event:'*',schema:'public',table:'tombola_vincite'},()=>caricaVincite()).subscribe();
+  canale=sb.channel('tombola-reazioni',{config:{broadcast:{self:false}}}).on('broadcast',{event:'emoji'},m=>{const e=m.payload?.e;if(['👏','🔥','😱','🎉','😂'].includes(e))FX.emoji(e)}).subscribe();
+  setInterval(()=>{caricaStato().catch(()=>{});if(modo!=='gioca')caricaOccupate().catch(()=>{})},4000);
+  setInterval(()=>{caricaPremi().catch(()=>{});caricaVincite().catch(()=>{});if(io)caricaIo().then(()=>vista()).catch(()=>{})},30000);
 }
+/* presentazione d'ingresso */
+const giaVisto=store.get('tomb_intro',false);
+FX.intro({logo:'logo.jpg',brand:'Imperya',skip:giaVisto&&sessionStorage.getItem('tomb_in')==='1',onDone:()=>{store.set('tomb_intro',true);try{sessionStorage.setItem('tomb_in','1')}catch{}}});
 avvio();
 }
 </script>

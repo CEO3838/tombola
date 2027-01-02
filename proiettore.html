@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tombola – schermo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stile.css">
+<style>
+body{min-height:100vh}
+.scr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34vw);gap:2vw;padding:2vw;min-height:100vh;align-items:center}
+@media(max-width:800px){.scr{grid-template-columns:minmax(0,1fr)}}
+.top{display:flex;align-items:center;gap:16px;margin-bottom:1.5vw}
+.top img{height:9vh;width:auto;border-radius:8px}
+.top h1{margin:0;font-size:clamp(26px,3.4vw,56px)}
+.board{gap:.5vw}.board button{font-size:clamp(18px,2.6vw,52px);border-radius:.6vw}
+.dx{text-align:center}
+.ball{width:min(26vw,60vh);height:min(26vw,60vh);font-size:min(13vw,30vh)}
+.smorfia{font-size:clamp(20px,2.2vw,40px)}
+.cnt{font:700 clamp(16px,1.5vw,26px) Montserrat,sans-serif;color:var(--muted)}
+.seq span{width:3.2vw;height:3.2vw;min-width:34px;min-height:34px;font-size:clamp(14px,1.3vw,24px)}
+.qr{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:2vw;background:#f4ead2;color:#140f05;border-radius:14px;padding:10px 14px}
+.qr svg{width:min(12vw,150px);height:auto;display:block}
+.qr b{font:800 clamp(15px,1.4vw,22px) Montserrat,sans-serif;text-align:left}
+.pre{grid-column:1/-1}
+.pre .prizes .prize img{aspect-ratio:4/3}
+.iscr{font:800 clamp(18px,1.8vw,30px) Montserrat,sans-serif;color:var(--gold2);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="scr">
+  <div>
+    <div class="top"><img src="logo.jpg" alt=""><div><h1 class="gold">Tombolata di Natale</h1><div class="sub"><b id="brand">Imperya</b> · <span id="turno">Tombolata 1</span></div></div></div>
+    <div class="board" id="board"></div>
+    <div class="legend" style="justify-content:center;margin-top:1vw"><span><i style="background:var(--ambo)"></i>ambo</span><span><i style="background:var(--terno)"></i>terno</span><span><i style="background:var(--quaterna)"></i>quaterna</span><span><i style="background:var(--cinquina)"></i>cinquina</span><span><i style="background:var(--gold)"></i>tombola</span></div>
+  </div>
+  <div class="dx">
+    <div class="cnt">Ultimo numero</div>
+    <div class="ball" id="ball">–</div>
+    <div class="smorfia" id="smorfia"></div>
+    <div class="cnt" id="cnt"></div>
+    <div class="seq" id="ultimi"></div>
+    <div class="iscr" id="iscr"></div>
+    <div class="qr"><div id="qr"></div><b>Inquadra per giocare<br><span id="qrUrl" style="font-weight:600;font-size:.75em"></span></b></div>
+  </div>
+  <div class="pre" id="pre" hidden><h2 style="text-align:center" id="preT"></h2><div class="prizes" id="premi"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="comune.js"></script>
+<script src="effetti.js"></script>
+<script>
+{
+let stato={turno:1,fase:'pre',estratti:[],evento:null,blocco:null},vincite=[],premi=[],visto=null,caricato=false;
+FX.opts.voce=true;
+const url=location.href.replace(/proiettore\.html.*$/,'');$('qrUrl').textContent=url.replace(/^https?:\/\//,'');
+try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:1,scalable:true})}catch{}
+function render(){
+  const e=stato.estratti,l=e[e.length-1],ds=new Set(e),w={};vincite.filter(v=>v.turno===stato.turno).forEach(v=>w[v.numero]=v.categoria);
+  $('brand').textContent=stato.brand||'Imperya';$('turno').textContent=`Tombolata ${stato.turno}${stato.modo==='tombolicchio'?' · tombolicchio':''}`;
+  const ball=$('ball');if(ball.textContent!==String(l??'–')){ball.textContent=l??'–';ball.classList.remove('pop');void ball.offsetWidth;ball.classList.add('pop')}
+  $('smorfia').textContent=l?SMORFIA[l]:'';$('cnt').textContent=`${e.length} numeri estratti su 90`;
+  $('ultimi').innerHTML=e.slice(-8,-1).reverse().map(n=>`<span>${n}</span>`).join('');
+  const b=$('board');if(!b.children.length)b.innerHTML=Array.from({length:90},(_,i)=>`<button type="button" tabindex="-1" data-n="${i+1}">${i+1}</button>`).join('');
+  for(const x of b.children){const n=+x.dataset.n;x.className=(ds.has(n)?(w[n]?'w-'+w[n]:'x'):'')+(n===l?' l':'')}
+  const pr=premi.filter(p=>p.turno===stato.turno&&(p.titolo||p.immagine));
+  $('pre').hidden=!(stato.fase==='pre'&&!e.length&&pr.length);$('preT').textContent=`Premi della tombolata ${stato.turno}`;
+  $('premi').innerHTML=CATS.map(([k])=>pr.find(x=>x.categoria===k)).filter(Boolean).map(p=>`<div class="prize">${p.immagine&&/^data:image\/(jpeg|png|webp);base64,/.test(p.immagine)?`<img src="${p.immagine}" alt="">`:''}<b>${CAT[p.categoria].nome}</b><span>${esc(p.titolo)}</span></div>`).join('');
+}
+function blocco(){
+  if(!stato.blocco){FX.sblocca();return}
+  if(document.querySelector('.fx-block.'+stato.blocco))return;
+  let v=(stato.evento?.lista||[]).find(x=>x.tipo===stato.blocco);
+  if(!v){const x=vincite.filter(x=>x.turno===stato.turno&&x.categoria===stato.blocco).pop();if(x)v={tipo:x.categoria,vincitori:x.vincitori,premio:x.premio}}
+  if(v){FX.blocca(v,false);FX.parla(`${CAT[v.tipo].nome}! ${(v.vincitori||[]).map(x=>x.nome).join(', ')}`)}
+}
+function applica(d){const old=stato;stato={...stato,...d,estratti:(d.estratti||[]).filter(n=>n>=1&&n<=90)};
+  const nuovi=stato.estratti.filter(n=>!old.estratti.includes(n));
+  if(caricato&&nuovi.length===1){FX.S.ding();FX.parla(`${nuovi[0]}. ${SMORFIA[nuovi[0]]}`)}
+  render();const ev=stato.evento;if(ev&&ev.id&&ev.id!==visto){const vecchio=!caricato;visto=ev.id;if(!vecchio)FX.evento(ev,{})}
+  blocco();
+  if(stato.fase==='chiuso'&&!document.querySelector('.fx-block.grazie')){FX.sblocca()}
+}
+async function carica(){const r=await sb.from('tombola_stato').select('turno,fase,estratti,evento,blocco,modo,brand').eq('id',1).maybeSingle();if(r.data)applica(r.data)}
+async function caricaV(){const r=await sb.from('tombola_vincite').select('turno,categoria,numero,vincitori,premio').order('id');if(r.data){vincite=r.data;render()}}
+async function caricaP(){const r=await sb.from('tombola_premi').select('turno,categoria,titolo,immagine');if(r.data){premi=r.data;render()}}
+async function contaIscritti(){const r=await sb.rpc('tombola_occupate');if(r.data)$('iscr').textContent=`${r.data.length} cartelle in gioco`}
+async function avvio(){if(!sb)return;await Promise.all([caricaV(),caricaP(),contaIscritti()]).catch(()=>{});await carica().catch(()=>{});caricato=true;
+  sb.channel('tombola-p').on('postgres_changes',{event:'*',schema:'public',table:'tombola_stato'},p=>p.new&&p.new.id===1&&applica(p.new))
+    .on('postgres_changes',{event:'*',schema:'public',table:'tombola_vincite'},()=>caricaV())
+    .on('postgres_changes',{event:'*',schema:'public',table:'tombola_premi'},()=>caricaP()).subscribe();
+  sb.channel('tombola-reazioni',{config:{broadcast:{self:false}}}).on('broadcast',{event:'emoji'},m=>{const e=m.payload?.e;if(['👏','🔥','😱','🎉','😂'].includes(e))FX.emoji(e)}).subscribe();
+  setInterval(()=>{carica().catch(()=>{});contaIscritti().catch(()=>{})},4000);}
+FX.intro({logo:'logo.jpg',brand:'Imperya',skip:false,onDone:()=>{try{document.documentElement.requestFullscreen?.()}catch{}}});
+avvio();
+}
+</script>
+</body>
+</html>
