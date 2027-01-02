@@ -8,33 +8,57 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="stile.css">
 <style>
-header img{max-width:380px}h1{font-size:clamp(26px,4vw,38px)}
-.bar{position:sticky;top:0;z-index:20;background:#0a0908f2;border-bottom:1px solid var(--gold3);padding:10px 16px;backdrop-filter:blur(6px)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.chip{font:700 14px Montserrat,sans-serif;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--gold3);background:#15120d;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.chip b{min-width:26px;height:26px;border-radius:99px;display:grid;place-items:center;background:var(--c,#2a2216);color:#0a0908;padding:0 6px}
-.chip.on{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold3)}
+body.app{height:100vh;overflow:hidden;background-attachment:fixed}
+body.app header{display:none}
+body.app main{padding:0}
+.who li .btn{font-size:12px;min-height:30px!important;padding:3px 10px!important;width:auto}
+.topbar{display:none}
+body.app .topbar{display:flex;align-items:center;gap:14px;padding:6px 14px;border-bottom:1px solid var(--gold3);background:#0a0908f2;flex-wrap:wrap}
+.topbar img{height:40px;width:auto;border-radius:6px}
+.topbar .tt{font:800 20px Cinzel,serif;line-height:1.1;white-space:nowrap}
+.topbar .tt small{display:block;font:600 12px Montserrat,sans-serif;color:var(--muted)}
+.bar{background:#0a0908f2;border-bottom:1px solid var(--gold3);padding:6px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips .sep{width:1px;height:28px;background:var(--gold3);margin:0 4px}
+.chips .lab{font:700 11px Montserrat,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chip{font:700 13px Montserrat,sans-serif;min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--gold3);background:#15120d;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center;max-width:230px}
+.chip b{min-width:24px;height:24px;border-radius:99px;display:grid;place-items:center;background:var(--c,#2a2216);color:#0a0908;padding:0 6px;flex:none}
+.chip i{font-style:normal;font-weight:600;color:var(--gold2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.won{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#15120d)}
+.chip.on{box-shadow:0 0 0 2px var(--gold2)}
 .chip.near b{background:#1e3a8a;color:#fff}
-.chip.zero{opacity:.5}
-.azioni{display:none;gap:8px;flex-wrap:wrap;justify-content:center;max-width:1240px;margin:8px auto 0}
+.chip.zero{opacity:.45}
+.azioni{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .azioni.on{display:flex}
-.toasts{position:fixed;right:14px;top:80px;z-index:30;display:grid;gap:8px;width:min(360px,calc(100vw - 28px))}
-.toast{background:#15120d;border:1px solid var(--gold);border-left:6px solid var(--c,var(--gold));border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px #000a;font-weight:600}
+.toasts{position:fixed;left:14px;bottom:14px;z-index:30;display:grid;gap:8px;width:min(340px,calc(100vw - 28px))}
+.toast{background:#15120d;border:1px solid var(--gold);border-left:6px solid var(--c,var(--gold));border-radius:12px;padding:8px 12px;box-shadow:0 8px 30px #000a;font-weight:600;font-size:14px}
 .toast b{color:var(--gold2)}
-nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-nav.tabs button{font:700 15px Montserrat,sans-serif;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--gold3);background:transparent;color:var(--gold2);cursor:pointer}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav.tabs button{font:700 13px Montserrat,sans-serif;min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid var(--gold3);background:transparent;color:var(--gold2);cursor:pointer}
 nav.tabs button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#140f05}
-section{display:none}section.on{display:block}
-.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;align-items:start}
-@media(max-width:980px){.game{grid-template-columns:minmax(0,1fr)}}
-.board button{cursor:pointer}
-.ctrl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.ctrl .ball{margin:0;width:140px;height:140px;font-size:70px}
-.auto{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
-.auto input[type=range]{width:180px;padding:0;accent-color:var(--gold)}
-.panel{background:var(--panel);border:1px solid var(--gold3);border-radius:14px;padding:14px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
+#app{display:flex;flex-direction:column;height:100vh}
+#app[hidden]{display:none}
+.corpo{flex:1;min-height:0;position:relative}
+section{display:none;height:100%;overflow:auto;padding:16px 18px}
+section.on{display:block}
+#t-gioco.on{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:14px;padding:10px 14px;overflow:hidden}
+.colL,.colR{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.colL{text-align:center}
+.colL .ball{width:150px;height:150px;font-size:76px;margin:0 auto}
+.colL .smorfia{font-size:16px;min-height:22px}
+.colL .btn{width:100%;justify-content:center}
+.colL .btn.big{font-size:20px;min-height:56px}
+.auto{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left;font-size:14px}
+.auto input[type=range]{width:100%;padding:0;accent-color:var(--gold)}
+.colL .seq{margin-top:0}.colL .seq span{width:32px;height:32px;font-size:14px}
+.colC{min-height:0;display:flex;flex-direction:column;gap:6px}
+#t-gioco .board{flex:1;min-height:0;grid-template-rows:repeat(9,minmax(0,1fr));gap:5px}
+#t-gioco .board button{aspect-ratio:auto;width:100%;height:100%;font-size:clamp(18px,min(3.6vh,2.4vw),44px);cursor:pointer;border-radius:8px}
+#t-gioco .legend{justify-content:center;margin:0}
+.panel{background:var(--panel);border:1px solid var(--gold3);border-radius:14px;padding:12px}
+.panel h3{margin:0 0 8px;font-size:17px}
 .who{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.who li{padding:8px 10px;border-radius:10px;background:#0f0d09;border:1px solid var(--line)}
+.who li{padding:7px 10px;border-radius:10px;background:#0f0d09;border:1px solid var(--line);font-size:14px}
 .who li.first{border-color:var(--gold2);background:#2a1f08}
 .who small{color:var(--muted);display:block}.who .k{float:right;font-weight:800;color:var(--gold2)}
 .prizeEd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
@@ -48,20 +72,18 @@ section{display:none}section.on{display:block}
 .qrbox #qr{background:#f4ead2;padding:8px;border-radius:10px}.qrbox svg{width:150px;height:auto;display:block}
 #gate{max-width:420px;margin:40px auto}
 .fx-admin{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+section>.inner{max-width:1240px;margin:0 auto}
+@media(max-width:1000px){body.app{overflow:auto;height:auto}#app{height:auto}#t-gioco.on{grid-template-columns:minmax(0,1fr);overflow:visible;height:auto}#t-gioco .board{height:auto;grid-template-rows:none}#t-gioco .board button{aspect-ratio:1}}
 </style>
 </head>
 <body>
-<div class="bar" id="bar" hidden>
-  <div class="chips" id="chips"></div>
-  <div class="azioni" id="azioni"></div>
-</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <header>
   <img id="logo" src="logo.jpg" alt="">
   <h1 class="gold">Console Tombola</h1>
-  <div class="sub"><b id="brandTxt">Imperya</b> · <span id="turnoTxt">Amministratore</span></div>
+  <div class="sub">Amministratore</div>
 </header>
-<main class="wrap">
+<main>
   <form class="step" id="gate">
     <h2>Accesso amministratore</h2>
     <label for="pin">Password</label><input id="pin" type="password" autocomplete="current-password">
@@ -69,56 +91,65 @@ section{display:none}section.on{display:block}
   </form>
 
   <div id="app" hidden>
-    <nav class="tabs" id="tabs">
-      <button type="button" data-t="gioco" class="on">Tabellone</button>
-      <button type="button" data-t="iscritti">Iscritti <span id="nIscr"></span></button>
-      <button type="button" data-t="premi">Premi</button>
-      <button type="button" data-t="tombolate">Tombolate</button>
-      <button type="button" data-t="albo">Albo d'oro</button>
-      <button type="button" data-t="stat">Statistiche</button>
-      <button type="button" data-t="imp">Impostazioni</button>
-    </nav>
-
+    <div class="topbar">
+      <img src="logo.jpg" alt="">
+      <div class="tt gold">Console Tombola<small><b id="brandTxt">Imperya</b> · <span id="turnoTxt">Tombolata 1</span></small></div>
+      <nav class="tabs" id="tabs">
+        <button type="button" data-t="gioco" class="on">Tabellone</button>
+        <button type="button" data-t="iscritti">Iscritti <span id="nIscr"></span></button>
+        <button type="button" data-t="premi">Premi</button>
+        <button type="button" data-t="tombolate">Tombolate e link</button>
+        <button type="button" data-t="albo">Albo d'oro</button>
+        <button type="button" data-t="stat">Statistiche</button>
+        <button type="button" data-t="imp">Impostazioni</button>
+      </nav>
+    </div>
+    <div class="bar" id="bar">
+      <div class="chips" id="chips"></div>
+      <div class="azioni" id="azioni"></div>
+    </div>
+    <div class="corpo">
     <section id="t-gioco" class="on">
-      <div class="game">
-        <div>
-          <div class="ctrl">
-            <div class="ball" id="ball">–</div>
-            <div>
-              <div class="smorfia" id="smorfia" style="text-align:left"></div>
-              <div class="note" id="cnt">0 numeri estratti su 90</div>
-              <div class="row" style="margin:8px 0"><button class="btn big" id="draw" type="button">Estrai 🎙</button><button class="btn o" id="undo" type="button">Annulla ultimo</button><button class="btn o" id="cd" type="button">Conto alla rovescia</button></div>
-            </div>
-          </div>
-          <div class="auto">
-            <label class="switch"><input type="checkbox" id="autoOn"> <b>Estrazione automatica</b></label>
-            <label for="vel" class="note" style="margin:0">ogni <b id="velTxt">10</b> secondi</label><input type="range" id="vel" min="5" max="30" step="1" value="10">
-            <span class="note" id="autoStato"></span>
-          </div>
-          <div class="note" style="margin-bottom:8px">Tocca un numero sul tabellone per estrarlo a mano (anche lui con la voce). Si ferma da solo su cinquina e tombola.</div>
-          <div class="board" id="board"></div>
-          <div class="legend" style="margin-top:8px"><span><i style="background:var(--ambo)"></i>ambo</span><span><i style="background:var(--terno)"></i>terno</span><span><i style="background:var(--quaterna)"></i>quaterna</span><span><i style="background:var(--cinquina)"></i>cinquina</span><span><i style="background:var(--gold)"></i>tombola</span></div>
-          <div class="seq" id="seq" style="justify-content:flex-start"></div>
+      <div class="colL">
+        <div class="ball" id="ball">–</div>
+        <div class="smorfia" id="smorfia"></div>
+        <div class="note" id="cnt">0 su 90</div>
+        <button class="btn big" id="draw" type="button">Estrai 🎙</button>
+        <div class="auto">
+          <label class="switch"><input type="checkbox" id="autoOn"> <b>Automatica</b></label>
+          <div>ogni <b id="velTxt">10</b> secondi <span class="note" id="autoStato"></span></div>
+          <input type="range" id="vel" min="5" max="30" step="1" value="10" aria-label="Secondi tra un numero e l'altro">
         </div>
-        <aside class="panel"><h3>🏆 Vincitori e premi</h3><ul class="who" id="vList"></ul><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3 id="pTitle">Vincite</h3><p class="note" id="pNote">Tocca un riquadro nella barra in alto per vedere chi è.</p><ul class="who" id="pList"></ul></aside>
+        <button class="btn o" id="undo" type="button">Annulla ultimo</button>
+        <button class="btn o" id="cd" type="button">Conto alla rovescia</button>
+        <div class="note" style="text-align:left">Ultimi usciti</div>
+        <div class="seq" id="seq"></div>
+      </div>
+      <div class="colC">
+        <div class="board" id="board"></div>
+        <div class="legend"><span><i style="background:#efe4c6"></i>uscito</span><span><i style="background:var(--ambo)"></i>ambo</span><span><i style="background:var(--terno)"></i>terno</span><span><i style="background:var(--quaterna)"></i>quaterna</span><span><i style="background:var(--cinquina)"></i>cinquina</span><span><i style="background:var(--gold)"></i>tombola</span><span class="note">· tocca un numero per estrarlo a mano</span></div>
+      </div>
+      <div class="colR">
+        <div class="panel"><h3>🏆 Vincitori e premi</h3><ul class="who" id="vList"></ul></div>
+        <div class="panel"><h3 id="pTitle">Vincite</h3><p class="note" id="pNote" style="margin:0 0 6px">Tocca un riquadro nella barra in alto.</p><ul class="who" id="pList"></ul></div>
       </div>
     </section>
 
-    <section id="t-iscritti">
+    <section id="t-iscritti"><div class="inner">
       <h2>Iscritti</h2>
       <div class="row"><label class="switch"><input type="checkbox" id="iscrOn"> Iscrizioni aperte</label><label class="switch"><input type="checkbox" id="iscrAuto"> Chiudi da sole al primo numero</label></div>
       <div class="row"><button class="btn o" id="xlsIscr" type="button">Scarica Excel iscritti</button><button class="btn o" id="copy" type="button">Copia elenco</button><span class="msg" id="copyMsg"></span></div>
       <table><thead><tr><th>Cartella</th><th>Nome e cognome</th><th>Iscritto alle</th><th>Stato</th><th></th></tr></thead><tbody id="regs"></tbody></table>
-    </section>
+    </div></section>
 
-    <section id="t-premi">
+    <section id="t-premi"><div class="inner">
       <h2>Premi</h2>
       <p class="note">Scegli la tombolata, scrivi i premi e aggiungi la foto. I giocatori li vedono subito, prima dell'inizio, e compaiono con il nome del vincitore.</p>
       <div class="turni row" id="pTurni"></div>
       <div class="prizeEd" id="pEd"></div>
-    </section>
+    </div></section>
 
-    <section id="t-tombolate">
+    <section id="t-tombolate"><div class="inner">
       <h2>Tombolate</h2>
       <div class="step">
         <h3>In corso: <span id="tCur"></span></h3>
@@ -131,17 +162,17 @@ section{display:none}section.on{display:block}
       <div class="step"><h3>Link e QR code</h3>
         <div class="qrbox"><div id="qr"></div><div><p>Giocatori: <b id="linkG"></b></p><p>Schermo/proiettore: <b id="linkP"></b></p>
         <div class="row"><button class="btn o" id="copyLink" type="button">Copia link giocatori</button><a class="btn o" id="apriP" target="_blank" rel="noopener">Apri schermo proiettore</a><span class="msg" id="linkMsg"></span></div></div></div></div>
-    </section>
+    </div></section>
 
-    <section id="t-albo">
+    <section id="t-albo"><div class="inner">
       <h2>Albo d'oro</h2>
       <div class="row"><button class="btn o" id="xlsVinc" type="button">Scarica Excel vincitori</button></div>
       <table><thead><tr><th>Tombolata</th><th>Vincita</th><th>Numero</th><th>Vincitori</th><th>Premio</th><th>Consegna</th><th></th></tr></thead><tbody id="albo"></tbody></table>
-    </section>
+    </div></section>
 
-    <section id="t-stat"><h2>Statistiche</h2><div class="stats" id="stats"></div><table><thead><tr><th>Tombolata</th><th>Ambo</th><th>Terno</th><th>Quaterna</th><th>Cinquina</th><th>Tombola</th><th>Tombolicchio</th></tr></thead><tbody id="statT"></tbody></table><p class="note">Per ogni vincita: dopo quanti numeri estratti è arrivata.</p></section>
+    <section id="t-stat"><div class="inner"><h2>Statistiche</h2><div class="stats" id="stats"></div><table><thead><tr><th>Tombolata</th><th>Ambo</th><th>Terno</th><th>Quaterna</th><th>Cinquina</th><th>Tombola</th><th>Tombolicchio</th></tr></thead><tbody id="statT"></tbody></table><p class="note">Per ogni vincita: dopo quanti numeri estratti è arrivata.</p></div></section>
 
-    <section id="t-imp">
+    <section id="t-imp"><div class="inner">
       <h2>Impostazioni</h2>
       <div class="step"><h3>Voce e suoni</h3>
         <div class="row"><label class="switch"><input type="checkbox" id="voceOn" checked> Voce in console</label><label class="switch"><input type="checkbox" id="suoniOn" checked> Suoni ed effetti in console</label><label class="switch"><input type="checkbox" id="smorfiaOn" checked> Leggi anche la smorfia</label></div>
@@ -154,7 +185,8 @@ section{display:none}section.on{display:block}
         <div class="two" style="margin-top:10px"><div><label for="msgL">Link (facoltativo, https://…)</label><input id="msgL" maxlength="200"></div><div><label for="msgE">Testo del pulsante</label><input id="msgE" maxlength="40" placeholder="Seguici sui social"></div></div>
         <div class="row"><button class="btn" id="chiudiEvento" type="button">Chiudi l'evento e ringrazia tutti</button><button class="btn o" id="riapri" type="button">Riapri</button></div></div>
       <div class="step"><h3>Pulizia</h3><div class="row"><button class="btn o" id="esci" type="button">Esci dalla console</button><button class="btn o" id="svuota" type="button">Cancella tutti gli iscritti</button><button class="btn o" id="svuotaV" type="button">Cancella tutto l'albo d'oro</button></div></div>
-    </section>
+    </div></section>
+    </div>
   </div>
 </main>
 <div class="modal" id="modal"><div><p id="mText"></p><div class="row"><button class="btn" id="mYes" type="button">Conferma</button><button class="btn o" id="mNo" type="button">Annulla</button></div></div></div>
@@ -190,8 +222,9 @@ function analisi(){
 }
 function renderBar(){
   const res=analisi();
-  $('chips').innerHTML=CATS.filter(c=>c[0]!=='tombolicchio'||stato.modo==='tombolicchio'||res.tombolicchio.length).map(([k,l,,c])=>{const n=res[k].reduce((a,v)=>a+(v.vincitori||[]).length,0);return `<button type="button" class="chip ${sel===k?'on':''} ${n?'':'zero'}" style="--c:${c}" data-k="${k}">${l}<b>${n}</b></button>`}).join('')
-   +NEAR.filter(([k])=>nearAttivi().has(k)).map(([k,l])=>`<button type="button" class="chip near ${sel===k?'on':''} ${res[k].length?'':'zero'}" data-k="${k}">${l}<b>${res[k].length}</b></button>`).join('');
+  const nomi=w=>w.flatMap(v=>(v.vincitori||[]).map(x=>x.nome.split(' ')[0])).join(', ');
+  $('chips').innerHTML='<span class="lab">Vincite</span>'+CATS.filter(c=>c[0]!=='tombolicchio'||stato.modo==='tombolicchio'||res.tombolicchio.length).map(([k,l,,c])=>{const w=res[k],n=w.reduce((a,v)=>a+(v.vincitori||[]).length,0);return `<button type="button" class="chip ${n?'won':'zero'} ${sel===k?'on':''}" style="--c:${c}" data-k="${k}" title="${esc(w.flatMap(v=>(v.vincitori||[]).map(x=>x.nome)).join(', '))}">${l}<b>${n?'✓':'–'}</b>${n?`<i>${esc(nomi(w))}</i>`:''}</button>`}).join('')
+   +(nearAttivi().size?'<span class="sep"></span><span class="lab">Quasi</span>':'')+NEAR.filter(([k])=>nearAttivi().has(k)).map(([k,l])=>`<button type="button" class="chip near ${sel===k?'on':''} ${res[k].length?'':'zero'}" data-k="${k}">${l}<b>${res[k].length}</b></button>`).join('');
   if(!CAT[sel]&&!nearAttivi().has(sel))sel='ambo';
   const cat=CAT[sel],near=NEAR.find(c=>c[0]===sel);
   if(cat){const w=res[sel];const list=w.flatMap(v=>(v.vincitori||[]).map(x=>({...x,v})));
@@ -218,10 +251,10 @@ function renderGioco(){
   const e=stato.estratti,l=e[e.length-1],ds=new Set(e),w={};vintiTurno().forEach(v=>w[v.numero]=v.categoria);
   const ball=$('ball');if(ball.textContent!==String(l??'–')){ball.textContent=l??'–';ball.classList.remove('pop');void ball.offsetWidth;ball.classList.add('pop')}
   $('smorfia').textContent=l?SMORFIA[l]:'';
-  $('cnt').textContent=`${e.length} numeri estratti su 90 · Tombolata ${stato.turno}${stato.modo==='tombolicchio'?' · TOMBOLICCHIO':''}`;$('turnoTxt').textContent=`Tombolata ${stato.turno}`;$('brandTxt').textContent=stato.brand;
+  $('cnt').textContent=`${e.length} estratti su 90${stato.modo==='tombolicchio'?' · TOMBOLICCHIO':''}`;$('turnoTxt').textContent=`Tombolata ${stato.turno}`;$('brandTxt').textContent=stato.brand;
   const b=$('board');if(!b.children.length)b.innerHTML=Array.from({length:90},(_,i)=>`<button type="button" data-n="${i+1}">${i+1}</button>`).join('');
   for(const x of b.children){const n=+x.dataset.n;x.className=(ds.has(n)?(w[n]?'w-'+w[n]:'x'):'')+(n===l?' l':'');x.setAttribute('aria-pressed',ds.has(n))}
-  $('seq').innerHTML=e.map(n=>`<span>${n}</span>`).join('');
+  $('seq').innerHTML=e.slice(-12,-1).reverse().map(n=>`<span>${n}</span>`).join('');
   $('tCur').textContent=`Tombolata ${stato.turno} di 5`;$('tFase').textContent=FASI[stato.fase]||'';
   $('tTurni').innerHTML=[1,2,3,4,5].map(t=>`<button type="button" class="btn o ${t===stato.turno?'on':''}" data-t="${t}">${t}</button>`).join('');
   $('next').disabled=stato.turno>=5;$('iscrOn').checked=!!stato.iscrizioni;
@@ -377,7 +410,7 @@ async function caricaGiocatori(){giocatori=(await rpc('tombola_admin_giocatori',
 async function caricaPremi(){const r=await sb.from('tombola_premi').select('turno,categoria,titolo,immagine');if(r.data)premi=r.data}
 async function caricaVincite(){const r=await sb.from('tombola_vincite').select('id,turno,categoria,numero,indice,vincitori,premio,creato,consegnato,consegnato_il').order('id');if(r.data)vincite=r.data}
 async function entra(){
-  $('gate').hidden=true;$('app').hidden=false;$('bar').hidden=false;FX.unlock();
+  $('gate').hidden=true;$('app').hidden=false;document.body.classList.add('app');FX.unlock();
   await Promise.all([caricaPremi(),caricaVincite()]);await caricaGiocatori().catch(()=>{});await caricaStato();pTurno=stato.turno;
   sb.channel('tombola-admin').on('postgres_changes',{event:'*',schema:'public',table:'tombola_stato'},()=>{if(!busy)caricaStato()}).subscribe();
   sb.channel('tombola-reazioni',{config:{broadcast:{self:false}}}).on('broadcast',{event:'emoji'},m=>{const e=m.payload?.e;if(['👏','🔥','😱','🎉','😂'].includes(e))FX.emoji(e)}).subscribe();

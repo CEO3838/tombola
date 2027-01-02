@@ -9,7 +9,22 @@
 <link rel="stylesheet" href="stile.css">
 <style>
 .live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:22px;align-items:start}
-@media(max-width:820px){.live{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+@media(max-width:820px){.live{grid-template-columns:minmax(0,1fr)}.side{order:-1}
+ body.gioca header{padding:0 10px 6px}body.gioca header img{max-height:70px;width:auto}body.gioca header h1{font-size:20px;margin:2px 0}body.gioca header .sub{font-size:12px}
+ body.gioca #stato{padding:8px 12px;font-size:14px;margin-bottom:8px}
+ .side{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;background:#0a0908f2;border:1px solid var(--gold3);border-radius:14px;padding:8px 10px;margin:0 -4px}
+ .side>.note:first-child{display:none}
+ .side .ball{grid-row:1/4;width:76px;height:76px;font-size:38px;margin:0}
+ .side .smorfia{font-size:14px;margin:0}.side #cnt{margin:0;font-size:12px}
+ .side .seq{justify-content:flex-start;margin:0}.side .seq span{width:28px;height:28px;font-size:12px}
+ .side .vaiTab{display:inline-block}
+ .carta h3{font-size:16px;margin:10px 0 6px}.manca{font-size:15px}
+ #vGioco .row:first-child{gap:8px 14px;margin:10px 0 4px}#vGioco .row:first-child .switch{font-size:14px;min-height:36px}
+ #vGioco .legend{font-size:12px;gap:4px 10px}}
+.vaiTab{display:none;font:700 12px Montserrat,sans-serif;color:var(--gold2)}
+.extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.extra{grid-template-columns:minmax(0,1fr)}}
+.albo-wrap{overflow-x:auto}
 .side{text-align:center;position:sticky;top:10px}
 .banner{background:linear-gradient(90deg,#2a1f08,#15120d);border:1px solid var(--gold3);border-radius:14px;padding:14px 16px;margin-bottom:16px;font-weight:600}
 .banner b{color:var(--gold2)}
@@ -77,16 +92,16 @@
         <div class="smorfia" id="smorfia"></div>
         <div class="note" id="cnt"></div>
         <div class="seq" id="ultimi"></div>
-        <div class="reaz" id="reaz"><button type="button" aria-label="Applauso">👏</button><button type="button" aria-label="Fuoco">🔥</button><button type="button" aria-label="Stupore">😱</button><button type="button" aria-label="Festa">🎉</button><button type="button" aria-label="Risata">😂</button></div>
-        <div class="step" style="margin-top:16px" id="clasBox" hidden><h3>Più vicini alla tombola</h3><ul class="clas" id="clas"></ul></div>
+        <a class="vaiTab" href="#tabellone">Vedi il tabellone ↓</a>
       </div>
     </div>
-    <div class="step" style="margin-top:10px"><h2>Tabellone</h2><div class="board" id="board"></div></div>
+    <div class="step" style="margin-top:10px" id="tabellone"><h2>Tabellone</h2><div class="board" id="board"></div></div>
+    <div class="extra"><div class="step"><h3>Reazioni</h3><div class="reaz" id="reaz"><button type="button" aria-label="Applauso">👏</button><button type="button" aria-label="Fuoco">🔥</button><button type="button" aria-label="Stupore">😱</button><button type="button" aria-label="Festa">🎉</button><button type="button" aria-label="Risata">😂</button></div></div><div class="step" id="clasBox" hidden><h3>Più vicini alla tombola</h3><ul class="clas" id="clas"></ul></div></div>
   </section>
 
   <section id="vFinale" hidden><div class="finale" id="finale"></div></section>
 
-  <section id="vAlbo" hidden><div class="step"><h2>Albo d'oro</h2><table class="albo"><thead><tr><th>Tombolata</th><th>Vincita</th><th>Vincitore</th><th>Premio</th></tr></thead><tbody id="albo"></tbody></table></div></section>
+  <section id="vAlbo" hidden><div class="step"><h2>Albo d'oro</h2><div class="albo-wrap"><table class="albo"><thead><tr><th>Tombolata</th><th>Vincita</th><th>Vincitore</th><th>Premio</th></tr></thead><tbody id="albo"></tbody></table></div></div></section>
 </main>
 <footer id="foot">Tombolata di Natale</footer>
 <div class="modal" id="modal"><div><p id="mText"></p><div class="row"><button class="btn" id="mYes" type="button">Conferma</button><button class="btn o" id="mNo" type="button">Annulla</button></div></div></div>
@@ -108,7 +123,7 @@ const cartelle=()=>io?.cartelle||[];
 /* ---------- viste ---------- */
 function vista(){
   const gioca=!!io&&modo==='gioca',chiuso=stato.fase==='chiuso',fine=stato.fase==='fine';
-  $('vIscrizione').hidden=gioca||chiuso;$('vGioco').hidden=!gioca||chiuso;$('vFinale').hidden=!(chiuso||fine);
+  document.body.classList.toggle('gioca',gioca&&!chiuso);$('vIscrizione').hidden=gioca||chiuso;$('vGioco').hidden=!gioca||chiuso;$('vFinale').hidden=!(chiuso||fine);
   $('vAttesa').hidden=chiuso||!(stato.fase==='pre'&&!stato.estratti.length)||!premiTurno().length;
   $('vAlbo').hidden=!vincite.length||!(fine||chiuso||stato.fase==='pre');
   $('stepNome').hidden=!!io;
